@@ -37,6 +37,8 @@ The script clones the repo into `~/.ios-swift-master` (override with `IOS_SWIFT_
 ios-swift-master-copilot/
 ├── install.sh                                  Installer (personal, project, uninstall, verify)
 ├── CHANGELOG.md                                Release notes
+├── rules/rules.md                              Source of truth for the non-negotiable rules
+├── scripts/sync-rules.sh                       Copies the rules into the skill, agent and instructions
 ├── skills/ios-swift-master/
 │   ├── SKILL.md                                Entry point: routing table and non-negotiable rules
 │   └── references/                             Loaded on demand, only when a task needs them

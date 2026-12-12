@@ -16,7 +16,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Check shell syntax
-        run: bash -n install.sh docs/install.sh evals/score.sh tests/*.sh
+        run: bash -n install.sh docs/install.sh evals/score.sh scripts/*.sh tests/*.sh
+      - name: Check rules are in sync
+        run: scripts/sync-rules.sh --check
+      - name: Test rules sync
+        run: bash tests/sync_rules_test.sh
       - name: Verify package
         run: ./install.sh verify
       - name: Test install and uninstall
