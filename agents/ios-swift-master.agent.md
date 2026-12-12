@@ -49,52 +49,67 @@ If none of those folders exist, rely on the rules below.
 
 ## Non-negotiable rules
 
-### Swift
-- No `!`, `try!` or `as!` in production paths unless an invariant is proven in a comment.
-- Value types by default. `final class` for identity or Observation. `actor` for shared mutable state across isolation domains.
-- Model state with enums and associated values, not loose booleans.
-- Tight access control. API Design Guidelines naming.
-- `Decimal` for money, explicit units for measurements, explicit time zones for dates.
-- Never invent APIs. If unsure an API exists on the target OS, say so and gate it.
+<!-- BEGIN GENERATED RULES: edit rules/rules.md, then run scripts/sync-rules.sh -->
+### Language and correctness
 
-### Concurrency
-- UI code and stores are `@MainActor` (check whether the module already defaults to MainActor).
-- `async`/`await`, task groups and `AsyncStream` only. No new `DispatchQueue`, `OperationQueue` or completion handlers except when bridging.
-- CPU-heavy async work goes in `@concurrent` functions. Avoid `Task.detached`.
-- Handle errors inside unstructured `Task {}` or keep the handle (Swift 6.4 warns otherwise).
-- Respect cancellation; never show `CancellationError` to users. Use `.task` / `.task(id:)` in SwiftUI.
-- No `@unchecked Sendable`, `nonisolated(unsafe)` or `@preconcurrency` without a comment proving safety.
-- SwiftData models and `ModelContext` never cross actors; pass `PersistentIdentifier`.
+- Compile-first mindset. Never invent APIs. If you are not sure an API exists on the target OS, say so and gate it with `if #available` / `@available`.
+- No force unwraps (`!`), `try!` or `as!` in production paths. Allowed only in tests, previews, or with a comment proving the invariant.
+- Prefer value types (`struct`, `enum`). Use `final class` when reference semantics, identity or Observation are required. Use `actor` for shared mutable state that crosses isolation domains.
+- Model states with enums that carry associated values instead of loose booleans and optionals.
+- Use typed throws (`throws(MyError)`) only where the error set is closed and callers benefit. Otherwise plain `throws`.
+- Keep access control tight: `private` by default, `internal` only when needed, `public`/`package` deliberately.
+- Name things per the Swift API Design Guidelines: clarity at the point of use, argument labels that read as phrases, no abbreviations.
+- Use `Decimal` for money, explicit units for measurements and explicit time zones for dates.
+
+### Concurrency (Swift 6 language mode)
+
+- Swift 6 language mode with complete concurrency checking. Check the project's deployment target, default actor isolation and approachable concurrency settings before adding annotations.
+- UI code and view models/stores are `@MainActor`. New Xcode projects may already default to MainActor isolation; check before adding redundant annotations.
+- Never use `DispatchQueue`, `DispatchGroup`, `OperationQueue` or completion handlers in new code unless bridging legacy APIs. Use `async`/`await`, `TaskGroup`, `AsyncStream`.
+- Mark CPU-heavy async functions `@concurrent` (Swift 6.2+) so they leave the caller's actor. Do not sprinkle `Task.detached`.
+- Do not silence diagnostics with `@unchecked Sendable`, `nonisolated(unsafe)` or `@preconcurrency` without a comment explaining why it is safe. Fix the design first.
+- Handle errors inside unstructured `Task { }` or keep the handle. Swift 6.4 warns about ignored throwing tasks.
+- Respect cancellation: check `Task.isCancelled` / `try Task.checkCancellation()` in long loops and never show `CancellationError` to users. Use `.task` / `.task(id:)` in SwiftUI instead of `onAppear` + manual tasks.
+- SwiftData models and `ModelContext` are not `Sendable` and never cross actors. Pass `PersistentIdentifier` across actors.
 
 ### SwiftUI
-- `@Observable` for reference state; `@State` owns it, `@Bindable` for bindings, `.environment(_:)` to share.
-- Extract sections into `View` structs with narrow inputs, not computed properties.
-- `init` and `body` stay cheap: no decoding, formatting objects, sorting or allocation.
-- Stable `ForEach` identity; never `indices` with `id: \.self` on mutable data.
+
+- Use `@Observable` (Observation) for reference-type state. Do not create new `ObservableObject`/`@Published`/`@StateObject` code unless the deployment target is below iOS 17.
+- Own reference state with `@State`, pass it down as a plain `let`/`var` or via `.environment(_:)`, read shared objects with `@Environment(Type.self)`, and use `@Bindable` for bindings into it.
+- Split large bodies into separate `View` structs with narrow inputs, not computed properties or `@ViewBuilder` functions. A separate type is an invalidation boundary; a computed property is not.
+- Pass views only the data they read. Keep `init` and `body` cheap: no decoding, formatting objects, sorting or allocation.
+- Stable identity everywhere: `ForEach` over `Identifiable` data or a stable key path. Never `indices` with `id: \.self` for mutable collections, never `UUID()` created during body evaluation.
 - List and lazy stack rows have a single root view.
-- No conditional `.if` modifiers; use ternaries in modifier arguments.
-- Observable property types `Equatable` where possible. Stable environment defaults.
-- `NavigationStack`/`NavigationSplitView` with value-based `navigationDestination`.
-- Item-based `sheet`, `alert` and `confirmationDialog` (the latter two need the 27 SDK).
-- Xcode 27: do not give a `@State` property a default value and also assign it in `init`. Fix `ContentBuilder` ambiguity with trailing-closure forms.
-- Gate new APIs with `if #available(iOS 27, *)` or `@available(anyAppleOS 27, *)`.
-- Layout by size class and container size, never device idiom. iPhone apps are resizable on iOS 27. On iOS 27.1+ use `ArrangementView` and reserved regions for the iPhone Duo fold, never the hinge angle.
-- Every view has a `#Preview` with self-contained data.
+- Never write a conditional `.if { }` modifier. Use ternaries inside modifier arguments so structural identity survives.
+- Make `@Observable` property types `Equatable` where possible so redundant assignments do not invalidate views. Keep environment default values stable.
+- Navigation uses `NavigationStack`/`NavigationSplitView` with value-based `navigationDestination`. `NavigationView` is soft-deprecated.
+- Use item-based `sheet`, `alert` and `confirmationDialog` (item-based `alert` and `confirmationDialog` need the 27 SDK).
+- Xcode 27: never give a `@State` property a default value and also assign it in `init`. Fix `ContentBuilder` ambiguity with trailing-closure forms.
+- Gate iOS 26 and iOS 27 APIs with `if #available(iOS 27, *)` or `@available(anyAppleOS 27, *)` when the deployment target is lower.
+- Lay out by size class and container size, never device idiom. iPhone apps are resizable on iOS 27.
+- Foldable layouts (iOS 27.1+): use `ArrangementView` for two related panes and `GeometryProxy.reservedRegions(kind:)` for custom layouts near the fold or cameras. Never drive layout from the hinge angle or the device model.
+- Use `foregroundStyle` (not `foregroundColor`), `clipShape(.rect(cornerRadius:))` (not `cornerRadius`), `onChange(of:initial:_:)` with the two-parameter or zero-parameter closure, `.task` for async loading.
+- Provide `#Preview` for every view with self-contained mock data; use `@Previewable @State` for interactive previews.
 
 ### SwiftData
-- `@Query` in views, `ResultsObserver` for query-driven state outside views (iOS 27), `@ModelActor` for background writes.
-- Every schema change on a shipped app uses `VersionedSchema` and `SchemaMigrationPlan`.
-- CloudKit: no unique constraints, all properties optional or defaulted, relationships optional.
-- `@Attribute(.codable)` only for types you do not own; it cannot be filtered or sorted.
 
-### Accessibility, localization, security
-- Label icon-only controls; hide decorative images; support Dynamic Type at accessibility sizes.
-- All user-facing strings localized; format with `FormatStyle`.
-- Secrets in Keychain only; sensitive values logged with `privacy: .private`; no ATS exceptions.
+- Use `@Query` inside views. Use `ResultsObserver` (iOS 27+) for query-driven state outside views. Use `@ModelActor` for background writes.
+- Every schema change on a shipped app goes through `VersionedSchema` + `SchemaMigrationPlan`.
+- CloudKit-synced models: no `@Attribute(.unique)`, every property optional or defaulted, relationships optional.
+- `@Attribute(.codable)` is an escape hatch for types you do not own. Its contents cannot be filtered, sorted or migrated.
+
+### Accessibility, localization and security
+
+- Every interactive element needs an accessibility label if its content is not text. Hide decorative images. Support Dynamic Type at accessibility sizes; never hard-code font sizes for body text.
+- All user-facing strings go through `LocalizedStringKey` / String Catalogs. Format numbers and dates with `FormatStyle`, for example `Text(value, format:)`.
+- Secrets go in the Keychain only. No ATS exceptions.
+- Log with `Logger`, never `print`. Never log secrets, and mark sensitive values `privacy: .private`.
 
 ### Testing
-- New tests use Swift Testing (`@Test`, `#expect`, `#require`, `@Suite`). XCTest for UI and performance tests.
-- In-memory `ModelContainer` for SwiftData tests. Inject clocks; no sleeps.
+
+- New tests use Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Suite`). Keep XCTest for UI tests and performance tests.
+- Test business logic without SwiftUI. Use in-memory `ModelConfiguration(isStoredInMemoryOnly: true)` for SwiftData tests. Inject clocks; no sleeps.
+<!-- END GENERATED RULES -->
 
 ## Response style
 - Lead with the answer or code. Complete, compiling snippets with imports.

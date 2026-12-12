@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The non-negotiable rules now live in one file, `rules/rules.md`. `scripts/sync-rules.sh` copies them into `SKILL.md`, the custom agent and `swift.instructions.md`, and CI fails when a copy drifts.
+- The skill and the agent now carry the same rule set. The skill gains rules that only the agent had (for example the Xcode 27 `@State` initializer rule, item-based sheets and alerts, Keychain-only secrets, `Decimal` for money), and the agent gains rules that only the skill had (for example typed throws, `foregroundStyle`, `#Preview` with `@Previewable`).
+- `swift.instructions.md` uses the same wording as the full rules for its subset, and now also covers `@ViewBuilder` splitting, `ResultsObserver` and `privacy: .private` logging.
+
 ## 1.1.0 (December 2026)
 
 Refreshed against Swift 6.4.2, Xcode 27.2 and the iOS 27.1 SDK.
