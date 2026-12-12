@@ -13,6 +13,7 @@ description: Swift, SwiftUI and SwiftData coding rules applied to every Swift fi
 - Stable `ForEach` identity. Single root view per List row. No conditional `.if` modifiers.
 - Xcode 27: never give a `@State` property a default value and also assign it in `init`.
 - `NavigationStack` or `NavigationSplitView` with value-based destinations.
+- Foldable layouts (iOS 27.1+): `ArrangementView` for two related panes, `reservedRegions(kind:)` for custom layouts; never lay out from the hinge angle or device model.
 - Gate iOS 26 and iOS 27 APIs with `#available` or `@available(anyAppleOS 27, *)` when the deployment target is lower.
 - SwiftData: `@Query` in views, `@ModelActor` for background writes, versioned schemas and migration plans for shipped schema changes, never pass models across actors.
 - Localize user-facing strings, format numbers and dates with `FormatStyle`, label icon-only controls, support Dynamic Type.

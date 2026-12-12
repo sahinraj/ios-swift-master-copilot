@@ -223,7 +223,7 @@ final class DashboardStore {
 
     init(modelContext: ModelContext) throws {
         observer = try ResultsObserver<Trip, Never>(modelContext: modelContext)
-        token = withContinuousObservation(options: [.didSet]) { [weak self] _ in
+        token = withContinuousObservationTracking(options: [.didSet]) { [weak self] _ in
             self?.recompute()
         }
     }
@@ -264,7 +264,7 @@ final class OutboundSync {
 
     func start() throws {
         observer = try HistoryObserver(authors: ["App"], modelContainer: container)
-        token = withContinuousObservation(options: .didSet) { [weak self] _ in
+        token = withContinuousObservationTracking(options: .didSet) { [weak self] _ in
             _ = self?.observer?.eventCounter     // establishes tracking
             self?.drainHistory()
         }

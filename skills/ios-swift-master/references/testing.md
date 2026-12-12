@@ -94,6 +94,7 @@ struct MockClockTrait: TestTrait, TestScoping {
     }
 }
 ```
+- Swift 6.5 toolchains (not in Xcode 27.2): the built-in `.taskLocal(Clock.$current, withValue: .fixed)` trait replaces simple scoping traits like the one above (ST-0026), and `swift test --filter tag:networking` / `--skip tag:uiTest` select tests by tag (ST-0025).
 
 ## 5. Async and concurrency testing
 - Test functions can be `async throws`. Mark suites or tests `@MainActor` when testing MainActor stores.
@@ -118,7 +119,9 @@ struct MockClockTrait: TestTrait, TestScoping {
 - Attachments: `Attachment.record(data, named: "response.json")`; image attachments on Apple platforms (Swift 6.3) for UIKit/AppKit/CoreGraphics images.
 - Warning issues (6.3): `Issue.record("Slow response", severity: .warning)` does not fail the test.
 - Test cancellation (6.3): `try Test.cancel("Not applicable for this argument")` skips the rest of a test or a single parameterized case.
-- Retrying flaky tests (6.4): configurable retry until pass or limit. Prefer fixing flakiness; use retries as a temporary measure with a bug trait.
+- Repeating flaky tests (6.4, ST-0024): `swift test --maximum-repetitions 5 --repeat-until pass` re-runs only the failing test cases until they pass or hit the limit; `--repeat-until fail` hunts for intermittent failures. In Xcode, use the test plan's repetition settings. There is no per-test `.repeating` trait yet. Prefer fixing flakiness; treat repetition as a temporary measure and tag the test with `.bug(...)`.
+- Transferable attachments (6.4, ST-0023): `Attachment.record(try await Attachment(exporting: menu, as: .pdf))` for any `Transferable` value on Apple platforms.
+- Readable failures (6.4, ST-0022): conform a type to `CustomTestReflectable` to control how it is printed in failed `#expect` output without changing its `CustomReflectable` behavior in the app.
 
 ## 7. XCTest interop (Swift 6.4)
 - XCTest assertions (`XCTAssertEqual`) called from code running inside a Swift Testing test are reported as issues.

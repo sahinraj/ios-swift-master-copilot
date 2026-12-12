@@ -222,7 +222,27 @@ Task {
 }
 ```
 - `withObservationTracking(_:onChange:)` for one-shot change notifications.
-- `withContinuousObservation(options:)` returning an `ObservationTracking.Token` (2027 SDK) is used with SwiftData `ResultsObserver`/`HistoryObserver`; keep the token alive for as long as you want updates.
+- Advanced observation tracking (SE-0506, Swift 6.4) adds two lower-level tools. Reach for them in infrastructure code (stores, sync engines, UIKit bridges), not as a replacement for `@Observable` + SwiftUI or `Observations`:
+  - `withObservationTracking(options:_:onChange:)` picks which events fire (`.willSet`, `.didSet`, `.deinit`) and passes a borrowed `ObservationTracking.Event` with `kind` (`.initial`, `.willSet`, `.didSet`, `.deinit`), `matches(\Model.property)` to see which property changed, and `cancel()`.
+  - `withContinuousObservationTracking(options:_:)` re-tracks automatically after each coalesced change and returns an `ObservationTracking.Token`. The token is `~Copyable`: store it (an optional stored property works), and observation stops when it is released or you call `cancel()`. SwiftData's `ResultsObserver`/`HistoryObserver` (iOS 27) are designed around it.
+```swift
+@MainActor
+@Observable
+final class BadgeStore {
+    private(set) var unread = 0
+    @ObservationIgnored private var token: ObservationTracking.Token?
+
+    func start(watching inbox: Inbox) {
+        token = withContinuousObservationTracking(options: [.didSet]) { [weak self] event in
+            guard let self else { return }
+            if event.kind == .initial || event.matches(\Inbox.messages) {
+                self.unread = inbox.messages.count { !$0.isRead }
+            }
+        }
+    }
+}
+```
+  - Everything read inside the closure is tracked, so read only what you need.
 
 ## 13. Synchronization primitives
 - `Mutex<State>` (Synchronization module, iOS 18+) for tiny critical sections in synchronous code:

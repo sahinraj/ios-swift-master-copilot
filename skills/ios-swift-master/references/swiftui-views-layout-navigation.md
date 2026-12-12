@@ -154,7 +154,7 @@ TabView(selection: $tab) {
 ```
 - Placements: `.primaryAction`, `.cancellationAction`, `.confirmationAction`, `.destructiveAction`, `.topBarLeading`, `.topBarTrailing`, `.bottomBar`, `.keyboard`, `.status`, `.principal`.
 - iOS 26: `ToolbarSpacer(.fixed)` groups glass items, `.sharedBackgroundVisibility(.hidden)` separates an item.
-- 2027 SDK: `.visibilityPriority(.high)`, `ToolbarOverflowMenu { }`, `.topBarPinnedTrailing`, `.toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)`, `ForEach` inside toolbar builders.
+- 2027 SDK: `.visibilityPriority(.high)`, `ToolbarOverflowMenu { }`, `.topBarPinnedTrailing`, `.toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)`, `ForEach` inside toolbar builders.
 - `.toolbarBackground`, `.toolbarVisibility(.hidden, for: .tabBar)`, `.toolbarRole(.editor)`.
 
 ## 9. Text, images, symbols, colors
@@ -220,6 +220,7 @@ TextField("Callsign", text: $callsign).focused($focus, equals: .callsign)
 ## 14. Adaptivity
 - Use `horizontalSizeClass` and container size, not `UIDevice.current.userInterfaceIdiom`, to choose layouts.
 - iPhone apps become resizable on iOS 27 (iPhone Mirroring, iPhone apps on iPad). Test with resize handles in Xcode 27 Live Previews.
+- iPhone Duo (iOS 27.1): the display can fold. Use `ArrangementView` for two related panes and `GeometryProxy.reservedRegions(kind: .division)` / `.occlusion` for custom layouts; see swiftui-ios26-ios27-new.md Part C.
 - iPadOS windowing: support any size, multiple windows (`WindowGroup(for: Trip.ID.self)` + `openWindow(value:)`), `.windowResizability`, pointer hover (`.hoverEffect`, `onContinuousHover`), keyboard shortcuts, menu bar commands (`.commands { CommandMenu("Flight") { } }`).
 - In the 2027 SDK iPad/Mac menu bars show a minimal set of icons by default; opt specific items into icons with `.labelStyle(.titleAndIcon)`.
 - macOS: `Settings` scene, `MenuBarExtra`, `.windowStyle`, `.windowToolbarStyle`, `openSettings`, Table-first UIs.

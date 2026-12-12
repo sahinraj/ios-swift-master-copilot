@@ -1,0 +1,5 @@
++ ArrangementView	uses ArrangementView for the two panes
++ \.arrangementViewStyle\(\.overlay	picks the overlay arrangement style
++ #available\(iOS 27\.1|@available\(iOS 27\.1	gates the 27.1 API
+- onHingeChange	does not drive layout from the hinge
+- UIDevice\.current|userInterfaceIdiom	no device or idiom checks for layout

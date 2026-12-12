@@ -1,0 +1,1 @@
+Our video screen shows a `VideoPlayerView` with a `PlaybackControls` bar on top of it. On iPhone Duo (iOS 27.1) the controls should move beside or below the video when the device is folded, and float over the video when it is flat. Keep iOS 27.0 working. Write the SwiftUI view.
