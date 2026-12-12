@@ -1,10 +1,11 @@
-name: Publish v1.0.0
+name: Publish release
 
 on:
   push:
     branches: [main]
     paths:
       - ".github/workflows/release.yml"
+      - "CHANGELOG.md"
   workflow_dispatch:
 
 permissions:
@@ -18,19 +19,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read version
+        id: version
+        run: |
+          version="$(sed -n 's/^VERSION="\([0-9.]*\) .*/\1/p' install.sh)"
+          [[ -n "$version" ]] || { echo "VERSION not found in install.sh" >&2; exit 1; }
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          awk -v v="## $version " 'index($0, v) == 1 {p=1; next} /^## / && p {exit} p' CHANGELOG.md > release-notes.md
+          [[ -s release-notes.md ]] || { echo "No CHANGELOG.md entry for $version" >&2; exit 1; }
       - name: Build release archive
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           mkdir -p dist
-          git archive --format=zip --prefix=ios-swift-master-copilot/ --output=dist/ios-swift-master-copilot-v1.0.0.zip HEAD
+          git archive --format=zip --prefix=ios-swift-master-copilot/ --output="dist/ios-swift-master-copilot-$TAG.zip" HEAD
       - name: Publish release if missing
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            echo "v1.0.0 already exists"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already exists"
           else
-            gh release create v1.0.0 dist/ios-swift-master-copilot-v1.0.0.zip \
+            gh release create "$TAG" "dist/ios-swift-master-copilot-$TAG.zip" \
               --target "$GITHUB_SHA" \
-              --title "iOS Swift Master v1.0.0" \
-              --notes "Initial public release with the Swift 6.4 skill, custom Copilot agent, 17 focused reference guides, project and personal installers, validation tests, and documentation."
+              --title "iOS Swift Master $TAG" \
+              --notes-file release-notes.md
           fi

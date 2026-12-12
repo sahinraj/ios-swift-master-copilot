@@ -8,7 +8,7 @@
 
 A master skill, custom agent and instruction set that makes GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skill also works in Claude Code.
 
-Version 1.0.0, built September 2026 against Swift 6.4 and the WWDC26 SwiftUI and SwiftData releases. Updated December 2026 for Swift 6.4.2, Xcode 27.2, the iOS 27.1 iPhone Duo APIs and a Swift 6.5 preview.
+Version 1.1.0 (December 2026), built against Swift 6.4.2, Xcode 27.2, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This is an independent community project and is not affiliated with or endorsed by Apple, GitHub, Microsoft, or Anthropic.
 
@@ -36,6 +36,7 @@ The script clones the repo into `~/.ios-swift-master` (override with `IOS_SWIFT_
 ```
 ios-swift-master-copilot/
 ├── install.sh                                  Installer (personal, project, uninstall, verify)
+├── CHANGELOG.md                                Release notes
 ├── skills/ios-swift-master/
 │   ├── SKILL.md                                Entry point: routing table and non-negotiable rules
 │   └── references/                             Loaded on demand, only when a task needs them
