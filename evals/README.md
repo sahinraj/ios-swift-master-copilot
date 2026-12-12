@@ -11,7 +11,7 @@ The scorer only looks inside fenced code blocks, so an answer that explains "don
 
 ## Running it
 
-The collector copies each prompt to your clipboard and saves each reply for you (macOS):
+The collector copies each prompt to your clipboard and saves each reply for you. It uses `pbcopy`/`pbpaste` on macOS and `wl-copy`, `xclip` or `xsel` on Linux.
 
 ```bash
 evals/collect.sh baseline      # run with the skill uninstalled
@@ -19,16 +19,18 @@ evals/collect.sh with-skill    # run with the skill installed and the iOS Swift 
 evals/score.sh evals/results/baseline evals/results/with-skill
 ```
 
-For every task: paste the prompt into a **new** Copilot chat, copy the full reply, press Enter. It catches an empty clipboard or a clipboard that still holds the prompt, skips tasks already saved, and `q` stops so you can pick up later. Use `--redo` to redo a run.
+For every task: paste the prompt into a **new** Copilot chat, copy the full reply, press Enter. It catches an empty clipboard or a clipboard that still holds the prompt, skips tasks already saved, and `q` stops so you can pick up later. Tasks you skip with `s` are listed at the end. Use `--redo` to redo a run.
 
-To take the skill out for the baseline and put it back after:
+To take the skill out for the baseline and put it back after, use the installer. This also removes the `~/.claude` copies if you installed with `--claude`:
 
 ```bash
-mv ~/.copilot/skills/ios-swift-master /tmp/ism-off && mv ~/.copilot/agents/ios-swift-master.agent.md /tmp/ism-agent-off
-mv /tmp/ism-off ~/.copilot/skills/ios-swift-master && mv /tmp/ism-agent-off ~/.copilot/agents/ios-swift-master.agent.md
+./install.sh uninstall-personal   # before the baseline run
+./install.sh personal             # before the with-skill run (add --claude if you use Claude Code)
 ```
 
-Restart VS Code after each move. Use the same model for both runs and note which one, so the comparison is fair.
+If you installed into a repository instead, use `./install.sh uninstall-project <path>` and `./install.sh project <path>`.
+
+Restart VS Code after each change. Use the same model for both runs and note which one, so the comparison is fair.
 
 `VERBOSE=1 evals/score.sh evals/results/with-skill` prints each missed check. The output is a Markdown table you can paste into a README, a PR or a post.
 
