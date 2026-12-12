@@ -1,4 +1,4 @@
-# SwiftUI: iOS 26 Liquid Glass and the 2027 Releases (iOS 27)
+# SwiftUI: iOS 26 Liquid Glass and the 2027 Releases (iOS 27 and 27.1)
 
 Gate everything here with availability checks unless the deployment target already covers it. API names are from Apple's WWDC26 "What's new in SwiftUI" session and SDK docs; confirm exact signatures in Xcode 27 Quick Help when compiling fails.
 
@@ -14,8 +14,16 @@ Gate everything here with availability checks unless the deployment target alrea
   7. Swipe actions on any view
   8. Item-based alerts and confirmation dialogs
   9. AsyncImage caching and custom sessions
-  10. Agent skills in Xcode 27
-  11. Adoption checklist
+  10. Smaller 2027 additions: cross-fade sheets, gesture input kinds
+  11. Agent skills in Xcode 27
+  12. Adoption checklist
+- Part C: iOS 27.1 (iPhone Duo and foldable layouts)
+  1. ArrangementView
+  2. Reserved regions (fold, cameras, Dynamic Island)
+  3. Hinge input
+  4. Vertical-axis toolbars
+  5. CameraCaptureAccessory
+  6. UIKit and Xcode 27.1/27.2 notes
 
 ---
 
@@ -160,7 +168,7 @@ TabView {
     }
 }
 ```
-- `.toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)` hides the nav bar while scrolling down.
+- `.toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)` (iOS 27) minimizes the nav bar, and an integrated top tab bar, while scrolling down. Tune the safe area with `toolbarMinimizationSafeAreaAdjustment(_:for:)`.
 - `contentMarginsRemoved()` removes default margins around a toolbar item.
 - `ToolbarPlacement.statusBar` visibility replaces `statusBarHidden(_:)` on iOS (now deprecated).
 - Toolbar builders accept `ForEach` and `EmptyView`.
@@ -355,11 +363,23 @@ AsyncImage(request: URLRequest(url: chartURL, cachePolicy: .returnCacheDataElseL
 ```
 - Both new APIs require the 27 SDK.
 
-### 10. Agent skills in Xcode 27
+### 10. Smaller 2027 additions
+- Sheets can fade in over content: `.navigationTransition(.crossFade)` on the presented view.
+- Gestures can limit which input sources they recognize with `GestureInputKinds` (`.directTouch`, `.indirectTouch`, `.pencil`, `.pointer`, `.all`). For example, a drawing canvas that ignores fingers:
+```swift
+Canvas { context, size in drawStrokes(in: context) }
+    .gesture(
+        DragGesture(minimumDistance: 0, coordinateSpace: .local, inputKinds: .pencil)
+            .onChanged { addPoint($0.location) }
+    )
+```
+  `TapGesture`, `SpatialTapGesture`, `LongPressGesture`, `MagnifyGesture`, `RotateGesture`, `RotateGesture3D`, `SpatialEventGesture` and `WindowDragGesture` gained matching initializers. Check the exact initializer in Quick Help for each.
+
+### 11. Agent skills in Xcode 27
 - Xcode 27's Coding Assistant ships Apple skills: **SwiftUI Specialist** (best practices) and **What's New in SwiftUI** (adopting 2027 APIs).
 - Export them for other tools with `xcrun agent skills export` (run with `--help` for options). The exported Markdown can live next to this skill in `~/.copilot/skills/`.
 
-### 11. Adoption checklist for an existing app
+### 12. Adoption checklist for an existing app
 1. Build with Xcode 27. Fix `@State` macro and `ContentBuilder` ambiguity errors (TN3211).
 2. Review Liquid Glass appearance, inactive iPad window state, menu bar icons.
 3. Test iPhone resizing with Live Preview resize handles; remove idiom-based layout.
@@ -369,3 +389,117 @@ AsyncImage(request: URLRequest(url: chartURL, cachePolicy: .returnCacheDataElseL
 7. Replace hand-rolled drag-reorder or `onMove` workarounds in non-List containers with reorderable containers (27+).
 8. Document apps targeting 27+: evaluate `WritableDocument`/`ReadableDocument` for background, incremental saves.
 9. Wrap all new APIs in `if #available(iOS 27, *)` or `@available(anyAppleOS 27, *)` when supporting older OS versions.
+10. iPhone Duo (27.1): check every custom layout folded and unfolded (Part C).
+
+---
+
+## Part C: iOS 27.1 (iPhone Duo and foldable layouts)
+
+iOS 27.1 (Xcode 27.1, October 2026) shipped with iPhone Duo, Apple's folding iPhone. The APIs below are `@available(iOS 27.1, *)` (most are also declared for the other 27.1 platforms). Gate them with `if #available(iOS 27.1, *)`; Xcode 27.1's SDK is the first that has them. Apple's guides: "Preparing your app for iPhone Duo" and HIG "Designing for iPhone Duo".
+
+Most apps need little work: system containers (`NavigationSplitView`, `TabView`, sheets, alerts, menus, lists' own chrome) already avoid the fold and cameras. Spend effort on custom layouts, floating controls and media screens. Never branch layout on a device model or on the hinge angle.
+
+### 1. ArrangementView
+Lays out a primary and secondary view and adapts to size class, orientation and the fold. Use it instead of hand-written `HStack`/`VStack` switching.
+```swift
+@available(iOS 27.1, *)
+struct PlayerScreen: View {
+    var body: some View {
+        ArrangementView {
+            PlayerControls()          // primary
+        } secondary: {
+            VideoPlayerView()         // secondary
+        }
+        .arrangementViewStyle(.overlay)
+    }
+}
+```
+- `.split`: primary and secondary always get separate space (top/bottom in portrait, leading/trailing in landscape; a closed iPhone Duo in landscape shows only the primary). `.split.axes(.vertical)` limits the axes.
+- `.overlay`: primary floats over secondary on a flat display and moves beside it when the device is folded. Good for video plus controls, maps plus a card. Pin it with `.overlayArrangementEdge(_:)`.
+- Size the panes with `.splitArrangementLayoutRatio(_:)`, `.splitArrangementLayoutSize(minWidth:idealWidth:maxWidth:minHeight:idealHeight:maxHeight:)` or `.splitArrangementFixedLayoutSize(horizontal:vertical:)`. Read `@Environment(\.splitArrangementAxis)` or `\.overlayArrangementZIndex` in subviews.
+- Custom styles: conform to `ArrangementViewStyle` and use `configuration.primary` / `configuration.secondary`.
+- Do not nest an `ArrangementView` inside a `ScrollView`, `List`, grid or `NavigationSplitView`, and do not put a `NavigationSplitView` or `TabView` inside one.
+
+### 2. Reserved regions
+`ReservedRegion` describes parts of a view that hardware covers (`.occlusion`: cameras, Dynamic Island, window controls) or splits (`.division`: the fold, active only when partially folded). Query them from a `GeometryProxy`:
+```swift
+@available(iOS 27.1, *)
+struct FoldAwareBoard: View {
+    var body: some View {
+        GeometryReader { proxy in
+            if let fold = proxy.reservedRegions(kind: .division).first {
+                let frame = fold.frame
+                if frame.height > frame.width {          // book fold: side by side
+                    HStack(spacing: 0) {
+                        BoardPane().frame(width: frame.minX)
+                        Color.clear.frame(width: frame.width)
+                        DetailPane().frame(width: proxy.size.width - frame.maxX)
+                    }
+                } else {                                  // laptop fold: stacked
+                    VStack(spacing: 0) {
+                        BoardPane().frame(height: frame.minY)
+                        Color.clear.frame(height: frame.height)
+                        DetailPane().frame(height: proxy.size.height - frame.maxY)
+                    }
+                }
+            } else {
+                BoardPane()
+            }
+        }
+    }
+}
+```
+- Frames are in the reading view's own coordinates and already include `margins`. Regions are mirrored for right-to-left layouts by default; pass `layoutDirectionBehavior: .fixed` for unmirrored frames.
+- Pass `options: .includeInactive` and check `isActive` to reserve space ahead of time so the layout does not jump when the device folds or the inner camera turns on.
+- `ReservedRegion` is `Identifiable` (`ReservedRegion.ID` is stable across queries), so you can `ForEach` over regions.
+- Scrolling containers do not split content at the fold; check `.division` yourself if rows become hard to read. Grids: prefer an even column count.
+- For two related panes, prefer `ArrangementView` over reading regions manually.
+
+### 3. Hinge input
+```swift
+@available(iOS 27.1, *)
+struct HingeDial: View {
+    @State private var hinge: DeviceHinge?
+
+    var body: some View {
+        DialView(angle: hinge?.angle, status: hinge?.status)
+            .onHingeChange { _, newContext in
+                hinge = newContext.hinge
+            }
+    }
+}
+```
+- `onHingeChange(isEnabled:_:)` passes old and new `DeviceHingeContext`; `DeviceHinge` has `angle` and `status` (`.closed`, `.partiallyOpen`, `.fullyOpen`). `hinge` is `nil` on devices without one.
+- Use hinge updates only as input (animations, games, showing the angle). **Do not drive layout from the hinge**; use `ArrangementView` or reserved regions, which update during layout.
+
+### 4. Vertical-axis toolbars
+On iPhone Duo the system can place bars along a vertical edge.
+- Read `@Environment(\.toolbarVerticalEdge)` to position custom bars relative to the system's.
+- `.toolbarVerticalBehavior(.disabled)` falls back to horizontal top/bottom bars. Use it only for screens that need horizontal bars (full-screen video, calculator-style layouts), set it once per screen, and use `toolbarVisibility(_:for:)` to hide bars instead.
+- Per item: `.axisBehavior(.horizontalOnly)` or `.axisBehavior(.verticalPreferred)` on `ToolbarContent` (a `ToolbarItemAxisBehavior`).
+- `.toolbarVerticalCompressionBehavior(.prefersToolbarItems)` or `.prefersTabBar` decides what compresses first when bars compete for space.
+
+### 5. CameraCaptureAccessory
+Shows interactive content on iPhone Duo's outer display while the device is open, the app is in the foreground, and a camera capture session is running (for example a teleprompter for the person being filmed). iOS and iPadOS only.
+```swift
+@available(iOS 27.1, *)
+struct CameraRootView: View {
+    @State private var model = TeleprompterModel()
+
+    var body: some View {
+        CameraView(model: model)
+            .sceneAccessory {
+                CameraCaptureAccessory {
+                    TeleprompterView(model: model)
+                }
+            }
+    }
+}
+```
+- `CameraCaptureAccessory(isEnabled: $showsPrompter) { }` toggles it programmatically. The system decides whether and where it appears.
+
+### 6. UIKit and Xcode 27.1/27.2 notes
+- **UIKit layout margins**: from iOS 27.1, a plain `UIView`'s default layout margins are zero. View controllers still give their root view `systemMinimumLayoutMargins`; subviews that relied on inherited margins need `preservesSuperviewLayoutMargins = true`.
+- Xcode 27.1 adds an iPhone Duo simulator and an "alternative display" preview group. Mac Catalyst targets can fail on iOS-27.1-only APIs; wrap them in `#if !targetEnvironment(macCatalyst)`.
+- Xcode 27.2 (Swift 6.4.2) adds an opt-in JSON-based project format that earlier Xcode 27 versions can open. Only switch a shared project when every developer and CI machine is on Xcode 27.x. Its macOS/watchOS/tvOS/visionOS SDKs wrongly accept a 27.1 deployment target; do not set one.
+- App Store Connect will require iPhone Duo screenshots starting April 2027.

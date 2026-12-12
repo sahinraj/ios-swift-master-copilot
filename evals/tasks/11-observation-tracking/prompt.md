@@ -1,0 +1,1 @@
+A `@MainActor @Observable` store needs to keep an `unreadCount` in sync with an `@Observable` `Inbox` that it does not own. There is no SwiftUI view involved. Write the store so it updates every time `inbox.messages` changes, for as long as the store is alive. Swift 6.4, iOS 27.

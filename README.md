@@ -6,9 +6,9 @@
 [![Release](https://img.shields.io/github/v/release/sahinraj/ios-swift-master-copilot)](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-62e6bd.svg)](LICENSE)
 
-A master skill, custom agent and instruction set that makes GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27, Xcode 27). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skill also works in Claude Code.
+A master skill, custom agent and instruction set that makes GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skill also works in Claude Code.
 
-Version 1.0.0, built September 2026 against Swift 6.4 and the WWDC26 SwiftUI and SwiftData releases.
+Version 1.1.0 (December 2026), built against Swift 6.4.2, Xcode 27.2, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This is an independent community project and is not affiliated with or endorsed by Apple, GitHub, Microsoft, or Anthropic.
 
@@ -36,17 +36,18 @@ The script clones the repo into `~/.ios-swift-master` (override with `IOS_SWIFT_
 ```
 ios-swift-master-copilot/
 ├── install.sh                                  Installer (personal, project, uninstall, verify)
+├── CHANGELOG.md                                Release notes
 ├── skills/ios-swift-master/
 │   ├── SKILL.md                                Entry point: routing table and non-negotiable rules
 │   └── references/                             Loaded on demand, only when a task needs them
 │       ├── swift-language-guide.md             Every chapter of the TSPL Language Guide
 │       ├── swift-language-reference.md         Grammar, attributes, declarations, patterns, availability
-│       ├── swift-whats-new-6x.md               Swift 6.0 to 6.4, migration playbook, feature flags
+│       ├── swift-whats-new-6x.md               Swift 6.0 to 6.4, 6.5 preview, migration, flags
 │       ├── swift-concurrency.md                Actors, isolation, Sendable, tasks, cancellation, errors table
 │       ├── swiftui-dataflow-architecture.md    @State, @Observable, @Environment, stores
 │       ├── swiftui-views-layout-navigation.md  Layout, lists, navigation, toolbars, animation, previews
 │       ├── swiftui-performance-identity.md     Identity, invalidation, slow views
-│       ├── swiftui-ios26-ios27-new.md          Liquid Glass plus every 2027 SwiftUI change
+│       ├── swiftui-ios26-ios27-new.md          Liquid Glass, 2027 SwiftUI, iPhone Duo (27.1)
 │       ├── swiftdata.md                        Models, queries, migrations, CloudKit, observers
 │       ├── testing.md                          Swift Testing, XCTest interop, UI tests
 │       ├── app-architecture.md                 Layers, SPM modules, DI, errors, logging
@@ -189,7 +190,7 @@ cd ~/Developer/ios-swift-master-copilot && git pull && ./install.sh personal   #
 
 ## Benchmark
 
-`evals/` holds ten real Swift tasks (Observation migration, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill, save the answers and compare:
+`evals/` holds twelve real Swift tasks (Observation migration and tracking, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility, iPhone Duo layout and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill, save the answers and compare:
 
 ```bash
 evals/score.sh evals/results/baseline evals/results/with-skill

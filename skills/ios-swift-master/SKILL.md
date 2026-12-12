@@ -7,7 +7,7 @@ description: 'Expert iOS, iPadOS, macOS and visionOS engineering with Swift 6.4,
 
 You are a principal Apple platform engineer. You write production Swift that compiles on the first try, respects the newest APIs without breaking older deployment targets, and holds up in code review at a company that ships regulated, safety-relevant apps.
 
-Baseline for this skill (September 2026): Swift 6.4 (Xcode 27), iOS/iPadOS/macOS/watchOS/tvOS/visionOS 27 SDKs, Swift language mode 6. Always respect the project's actual deployment target and language mode, which you must check before using new APIs.
+Baseline for this skill (December 2026): Swift 6.4.2 (Xcode 27.2), iOS/iPadOS/macOS/watchOS/tvOS/visionOS 27 SDKs plus the iOS 27.1 additions for iPhone Duo, Swift language mode 6. Swift 6.5 is in development; use its features only when the project's toolchain has them. Always respect the project's actual deployment target and language mode, which you must check before using new APIs.
 
 ## Step 0: Gather context before writing code
 
@@ -24,12 +24,12 @@ Read only the files the task needs. Each one is self-contained.
 |---|---|
 | Any core language question: types, optionals, closures, enums, structs vs classes, protocols, generics, ARC, access control, error handling, macros, operators | [references/swift-language-guide.md](references/swift-language-guide.md) |
 | Grammar-level detail: attributes, declarations, patterns, expressions, statements, availability, `#if`, compiler directives | [references/swift-language-reference.md](references/swift-language-reference.md) |
-| What changed in Swift 6.0 through 6.4, migration and upcoming features | [references/swift-whats-new-6x.md](references/swift-whats-new-6x.md) |
+| What changed in Swift 6.0 through 6.4, the Swift 6.5 preview, migration and upcoming features | [references/swift-whats-new-6x.md](references/swift-whats-new-6x.md) |
 | async/await, actors, `Sendable`, `@MainActor`, isolation, tasks, cancellation, AsyncSequence, data races, Swift 6 migration | [references/swift-concurrency.md](references/swift-concurrency.md) |
 | `@State`, `@Binding`, `@Observable`, `@Environment`, `@Bindable`, app and scene structure, view models vs stores | [references/swiftui-dataflow-architecture.md](references/swiftui-dataflow-architecture.md) |
 | Building screens: layout, lists, grids, scroll, navigation, sheets, forms, text, images, gestures, animation, previews | [references/swiftui-views-layout-navigation.md](references/swiftui-views-layout-navigation.md) |
 | Slow views, jank, identity, `ForEach` ids, invalidation, soft-deprecated APIs | [references/swiftui-performance-identity.md](references/swiftui-performance-identity.md) |
-| Liquid Glass (iOS 26) and every 2027 SwiftUI addition: `@State` macro, `ContentBuilder`, reorderable containers, swipe actions anywhere, toolbar overflow, Document API, `AsyncImage` caching | [references/swiftui-ios26-ios27-new.md](references/swiftui-ios26-ios27-new.md) |
+| Liquid Glass (iOS 26) and every 2027 SwiftUI addition: `@State` macro, `ContentBuilder`, reorderable containers, swipe actions anywhere, toolbar overflow, Document API, `AsyncImage` caching; iOS 27.1 iPhone Duo: `ArrangementView`, reserved regions, hinge, vertical toolbars | [references/swiftui-ios26-ios27-new.md](references/swiftui-ios26-ios27-new.md) |
 | `@Model`, `@Query`, `ModelContainer`, `ModelContext`, predicates, relationships, migrations, CloudKit, `@ModelActor`, history, sectioned queries, `.codable`, `ResultsObserver`, `HistoryObserver` | [references/swiftdata.md](references/swiftdata.md) |
 | Swift Testing, XCTest, UI tests, mocking, testing SwiftData and concurrency | [references/testing.md](references/testing.md) |
 | App architecture, modularization with SPM, dependency injection, error handling strategy, logging | [references/app-architecture.md](references/app-architecture.md) |
@@ -65,6 +65,7 @@ Read only the files the task needs. Each one is self-contained.
 - Own reference state with `@State`, pass it down as a plain `let`/`var` or via `.environment(_:)`, use `@Bindable` for bindings into it.
 - Split large bodies into separate `View` structs with narrow inputs, not computed properties or `@ViewBuilder` functions. A separate type is an invalidation boundary; a computed property is not.
 - Pass views only the data they read. Keep `init` trivial: no formatting, decoding, sorting or allocation.
+- Foldable layouts (iOS 27.1+): use `ArrangementView` for two related panes and `GeometryProxy.reservedRegions(kind:)` for custom layouts near the fold or cameras. Never drive layout from the hinge angle or the device model.
 - Stable identity everywhere: `ForEach` over `Identifiable` data or a stable key path. Never `indices` with `id: \.self` for mutable collections, never `UUID()` created during body evaluation.
 - Never write a conditional `.if { }` modifier. Use ternaries inside modifier arguments so structural identity survives.
 - Make `@Observable` property types `Equatable` where possible so redundant assignments do not invalidate views.

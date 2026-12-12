@@ -1,0 +1,4 @@
++ withContinuousObservationTracking|Observations[[:space:]]*(\(|\{)	uses continuous observation (Swift 6.4 API or the Observations sequence)
+- withContinuousObservation[[:space:]]*\(	does not call the nonexistent withContinuousObservation
+- ObservableObject|@Published|sink[[:space:]]*\{	no Combine or ObservableObject
+- DispatchQueue	no GCD

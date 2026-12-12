@@ -48,6 +48,7 @@ Embed SwiftUI in UIKit:
 - `UIHostingConfiguration { }` for collection/table view cells.
 - Observation works in UIKit (iOS 26+ automatic observation tracking in `layoutSubviews`/`updateProperties` style methods); on earlier versions use `withObservationTracking` or `Observations`.
 - `UIKit` apps adopting resizable iPhone windows (iOS 27): use trait collections and scene geometry, not `UIScreen.main.bounds`.
+- iOS 27.1 changes the default `UIView` layout margins to zero. View controllers still give their root view `systemMinimumLayoutMargins`; set `preservesSuperviewLayoutMargins = true` on subviews that relied on inheriting them.
 
 AppKit: `NSViewRepresentable`, `NSHostingView`, `NSHostingController`.
 
