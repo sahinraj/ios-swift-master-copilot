@@ -11,7 +11,7 @@
 8. Test doubles and dependency injection
 9. Testing SwiftUI logic
 10. Testing SwiftData
-11. UI tests (XCUITest)
+11. UI tests (XCUIAutomation)
 12. Snapshot and performance testing
 13. Organization and CI
 
@@ -21,7 +21,7 @@
 | Need | Framework |
 |---|---|
 | Unit and integration tests | Swift Testing |
-| UI automation | XCTest `XCUIApplication` |
+| UI automation | Swift Testing with `XCUIAutomation` (Xcode 27.3+); XCTest `XCUIApplication` on earlier Xcode |
 | Performance (`measure`, metrics) | XCTest |
 | Existing XCTest suites | Keep; migrate gradually. Swift 6.4 interop lets both coexist |
 
@@ -94,7 +94,7 @@ struct MockClockTrait: TestTrait, TestScoping {
     }
 }
 ```
-- Swift 6.5 toolchains (not in Xcode 27.2): the built-in `.taskLocal(Clock.$current, withValue: .fixed)` trait replaces simple scoping traits like the one above (ST-0026), and `swift test --filter tag:networking` / `--skip tag:uiTest` select tests by tag (ST-0025).
+- Swift 6.5 toolchains (not in Xcode 27.2 or 27.3): the built-in `.taskLocal(Clock.$current, withValue: .fixed)` trait replaces simple scoping traits like the one above (ST-0026), and `swift test --filter tag:networking` / `--skip tag:uiTest` select tests by tag (ST-0025).
 
 ## 5. Async and concurrency testing
 - Test functions can be `async throws`. Mark suites or tests `@MainActor` when testing MainActor stores.
@@ -186,12 +186,38 @@ struct StubRosterAPI: RosterAPI {
 - Migration tests: write a V1 store to a temp URL, close it, reopen with the migration plan, assert data.
 - History/observer tests: perform saves with a known author, assert processing results.
 
-## 11. UI tests (XCUITest)
+## 11. UI tests (XCUIAutomation)
+- Xcode 27.3+: write new UI tests with Swift Testing (`@Test`, `#expect`, `#require`) and `XCUIAutomation`. On earlier Xcode versions, UI tests stay in XCTest. Existing XCTest UI suites can stay; migrate them gradually.
 - Launch with arguments/environment to use fake services and in-memory stores: `app.launchArguments = ["-uiTesting"]`.
 - Query by accessibility identifiers (`.accessibilityIdentifier("saveButton")`), not labels that get localized.
 - Wait with `waitForExistence(timeout:)`, not sleeps.
 - Page object pattern for readable flows.
-- Keep UI tests few and high value (critical paths). Record video/screenshots on failure via `XCTAttachment`.
+- Keep UI tests few and high value (critical paths). In XCTest, record video/screenshots on failure via `XCTAttachment`.
+
+### iPhone Duo hinge (Xcode 27.3+)
+`XCUIDevice.shared.hinge` (`XCUIHinge?`, `nil` on devices without a hinge) sets the fold in a UI test. `angle` is in radians, and `XCUIDevice` and `XCUIHinge` are main-actor types.
+```swift
+import Testing
+import XCUIAutomation
+
+@MainActor
+@Suite("iPhone Duo fold")
+struct FoldUITests {
+    @Test("Detail pane appears when unfolded")
+    func detailPaneWhenUnfolded() throws {
+        let hinge = try #require(XCUIDevice.shared.hinge, "Run on an iPhone Duo destination")
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+
+        hinge.angle = .pi                        // flat open: 180 degrees
+        #expect(app.otherElements["detailPane"].waitForExistence(timeout: 5))
+    }
+}
+```
+- Setting `angle` can switch the app between displays, and the angle alone does not tell you which layout the app shows. Assert on your own UI.
+- On a physical iPhone Duo, opening the hinge from closed in a test is not supported and fails the test. Cover closed-to-open flows on the simulator.
+- Tests may set the hinge angle; app code still lays out from `ArrangementView` and reserved regions, never from the angle (see swiftui-ios26-ios27-new.md Part C).
 
 ## 12. Snapshot and performance
 - Performance: `measure(metrics: [XCTClockMetric(), XCTMemoryMetric()]) { }` in XCTest; set baselines per device.

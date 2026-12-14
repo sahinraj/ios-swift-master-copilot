@@ -29,6 +29,6 @@ description: Swift, SwiftUI and SwiftData coding rules applied to every Swift fi
 - Every interactive element needs an accessibility label if its content is not text. Hide decorative images. Support Dynamic Type at accessibility sizes; never hard-code font sizes for body text.
 - All user-facing strings go through `LocalizedStringKey` / String Catalogs. Format numbers and dates with `FormatStyle`, for example `Text(value, format:)`.
 - Log with `Logger`, never `print`. Never log secrets, and mark sensitive values `privacy: .private`.
-- New tests use Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Suite`). Keep XCTest for UI tests and performance tests.
+- New tests use Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Suite`). From Xcode 27.3, UI tests can use Swift Testing with `XCUIAutomation` too; keep XCTest for performance tests and for UI tests on earlier Xcode versions.
 <!-- END GENERATED RULES -->
 - For deeper guidance, read the ios-swift-master skill references if they are present in `.github/skills/` or `~/.copilot/skills/`.

@@ -4,7 +4,7 @@ Use this to pick features the project's toolchain supports and to migrate safely
 
 ## Swift 6.5 preview (in development, not shipping yet)
 
-The `release/6.5.x` branch was cut on November 17, 2026, and, going by the usual cadence, Swift 6.5 should ship with a spring 2027 Xcode 27.x release (no date announced yet). **Nothing in this section compiles with Xcode 27.2 / Swift 6.4.2.** Use it only when the project is on a 6.5 toolchain (check `swift --version`), and gate SDK-backed APIs with availability. Do not suggest these features for code that has to build today.
+The `release/6.5.x` branch was cut on November 17, 2026, and, going by the usual cadence, Swift 6.5 should ship with a spring 2027 Xcode 27.x release (no date announced yet). **Nothing in this section compiles with Xcode 27.2 or 27.3 (Swift 6.4).** Use it only when the project is on a 6.5 toolchain (check `swift --version`), and gate SDK-backed APIs with availability. Do not suggest these features for code that has to build today.
 
 Implemented or accepted for 6.5 (check the dashboard for final status):
 - **`withDeadline`** (SE-0526): run an operation with an absolute deadline; the operation is cancelled when the deadline passes and the call returns or throws however the operation responds to cancellation. `CancellationError` gains a `reason` (`.unspecified` and deadline cases).
@@ -15,6 +15,7 @@ let prefs = try await withDeadline(clock.now.advanced(by: .seconds(5)), clock: c
 }
 ```
   On Swift 6.4, emulate it with a task group that races the operation against `clock.sleep(until:)` and cancels the loser.
+  Deadlines respect cancellation shields (SE-0504, amended December 2026): inside `withTaskCancellationShield`, a deadline set outside the shield neither cancels the work nor shows in `Task.hasActiveDeadline` / `Task.activeDeadline(for:)`. A `withDeadline` started inside the shield still applies to that inner scope. `activeDeadline(for:)` defaults to `ContinuousClock()`, so `Task.activeDeadline()` reads the continuous-clock deadline.
 - **Split continuations** (SE-0564): `withContinuation(of:throwing:) { continuation, waiter in ... }` separates registering a continuation from waiting on it, with `waiter.wait(onCancel:)` so cancellation handlers only run once the operation is registered. Mostly for event-loop and I/O library authors; app code keeps `withCheckedThrowingContinuation`.
 - **`Task.currentID`** (SE-0553): a cheap, process-unique `Task.ID` for tracing and structured logging. Use it to label logs and spans, never to drive control flow.
 - **Same-file memberwise initializer extensions** (SE-0546): a hand-written init in a same-file extension that matches the synthesized memberwise (or default `init()`) signature now replaces it, so you can make the memberwise init `public` without retyping every property in the type body.

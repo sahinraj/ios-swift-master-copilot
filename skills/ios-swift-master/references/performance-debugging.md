@@ -73,7 +73,7 @@ LLDB essentials:
 
 ## 6. SwiftUI-specific debugging
 - `let _ = Self._printChanges()` in `body` prints what changed (debug only).
-- Instruments SwiftUI template: body update counts, cause-and-effect graphs, long view body updates, hitches.
+- Instruments SwiftUI instrument (OS 26 and later; Xcode 27.3 removed the separate View Body and View Properties instruments): body update counts, cause-and-effect graphs, long view body updates, hitches.
 - View hierarchy debugger works for SwiftUI-backed UIKit views.
 - Common bugs:
   - State resets: identity changed (`if/else`, `.id`, unstable `ForEach` ids).

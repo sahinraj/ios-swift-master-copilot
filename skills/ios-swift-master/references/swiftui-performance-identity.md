@@ -157,7 +157,7 @@ It creates two view types, destroys state when the condition flips and breaks an
 - Prefer many small files and modules over giant files; enable explicit modules.
 
 ## 12. Measuring
-- Instruments SwiftUI template: View Body updates, View Properties changes, Hitches, Hangs, Core Animation commits.
+- Instruments SwiftUI instrument: body updates, update causes (Cause & Effect Graph), Hitches, Hangs, Core Animation commits. It profiles apps on iOS, iPadOS, macOS, tvOS, watchOS and visionOS 26 and later. Xcode 27.3 removed the older View Body and View Properties instruments, so don't point to them.
 - Time Profiler for expensive body/init code.
 - `let _ = Self._printChanges()` inside body during debugging to see which dependency triggered an update. Remove before committing.
 - Enable "Hang Reporting" and use MetricKit in production for hangs and hitches.

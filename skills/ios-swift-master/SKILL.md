@@ -100,7 +100,7 @@ Read only the files the task needs. Each one is self-contained.
 
 ### Testing
 
-- New tests use Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Suite`). Keep XCTest for UI tests and performance tests.
+- New tests use Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Suite`). From Xcode 27.3, UI tests can use Swift Testing with `XCUIAutomation` too; keep XCTest for performance tests and for UI tests on earlier Xcode versions.
 - Test business logic without SwiftUI. Use in-memory `ModelConfiguration(isStoredInMemoryOnly: true)` for SwiftData tests. Inject clocks; no sleeps.
 <!-- END GENERATED RULES -->
 

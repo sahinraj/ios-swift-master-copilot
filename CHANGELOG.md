@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (December 2026)
+
+Refreshed against the Xcode 27.3 RC release notes and the latest swift-evolution text.
+
+### Added
+- **Xcode 27.3 RC**: UI tests can now use Swift Testing with `XCUIAutomation`. The testing rule and `testing.md` say so, and XCTest stays the choice for performance tests and for UI tests on earlier Xcode versions.
+- `XCUIHinge` (`XCUIDevice.shared.hinge`) for iPhone Duo UI tests, with an example and Apple's caveats about display switching and physical devices.
+- SE-0526's December 2026 amendment in the Swift 6.5 preview: deadlines respect cancellation shields, and `Task.activeDeadline(for:)` defaults to `ContinuousClock`.
+
+### Fixed
+- The SwiftUI performance guides no longer point to the View Body and View Properties instruments, which Xcode 27.3 removes. They point to the SwiftUI instrument.
 
 ### Changed
 - The non-negotiable rules now live in one file, `rules/rules.md`. `scripts/sync-rules.sh` copies them into `SKILL.md`, the custom agent and `swift.instructions.md`, and CI fails when a copy drifts.

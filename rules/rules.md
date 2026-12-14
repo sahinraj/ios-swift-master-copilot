@@ -61,5 +61,5 @@ to every Swift file, so keep that set short. After editing, run: scripts/sync-ru
 - Log with `Logger`, never `print`. Never log secrets, and mark sensitive values `privacy: .private`. <!-- core -->
 
 ## Testing
-- New tests use Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Suite`). Keep XCTest for UI tests and performance tests. <!-- core -->
+- New tests use Swift Testing (`import Testing`, `@Test`, `#expect`, `#require`, `@Suite`). From Xcode 27.3, UI tests can use Swift Testing with `XCUIAutomation` too; keep XCTest for performance tests and for UI tests on earlier Xcode versions. <!-- core -->
 - Test business logic without SwiftUI. Use in-memory `ModelConfiguration(isStoredInMemoryOnly: true)` for SwiftData tests. Inject clocks; no sleeps.
