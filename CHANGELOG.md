@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (December 2026)
+
+Refreshed against the Xcode 27.3 RC release notes and the latest swift-evolution text.
 
 ### Added
 - **Xcode 27.3 RC**: UI tests can now use Swift Testing with `XCUIAutomation`. The testing rule and `testing.md` say so, and XCTest stays the choice for performance tests and for UI tests on earlier Xcode versions.

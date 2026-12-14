@@ -6,9 +6,9 @@
 [![Release](https://img.shields.io/github/v/release/sahinraj/ios-swift-master-copilot)](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-62e6bd.svg)](LICENSE)
 
-A master skill, custom agent and instruction set that makes GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skill also works in Claude Code.
+A master skill, custom agent and instruction set that makes GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2 and the 27.3 RC). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skill also works in Claude Code.
 
-Version 1.1.0 (December 2026), built against Swift 6.4.2, Xcode 27.2, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 1.2.0 (December 2026), built against Swift 6.4.2, Xcode 27.2 and the Xcode 27.3 RC, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This is an independent community project and is not affiliated with or endorsed by Apple, GitHub, Microsoft, or Anthropic.
 
