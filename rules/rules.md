@@ -41,7 +41,7 @@ to every Swift file, so keep that set short. After editing, run: scripts/sync-ru
 - Make `@Observable` property types `Equatable` where possible so redundant assignments do not invalidate views. Keep environment default values stable.
 - Navigation uses `NavigationStack`/`NavigationSplitView` with value-based `navigationDestination`. `NavigationView` is soft-deprecated. <!-- core -->
 - Use item-based `sheet`, `alert` and `confirmationDialog` (item-based `alert` and `confirmationDialog` need the 27 SDK).
-- Xcode 27: never give a `@State` property a default value and also assign it in `init`. Fix `ContentBuilder` ambiguity with trailing-closure forms. <!-- core -->
+- Xcode 27 (TN3211): never give a `@State` property a default value and also assign it in `init`, and assign other stored properties before any `@State` one. Fix `ContentBuilder` errors with closure forms, `TupleContent` and explicit `EmptyContent()`. <!-- core -->
 - Gate iOS 26 and iOS 27 APIs with `if #available(iOS 27, *)` or `@available(anyAppleOS 27, *)` when the deployment target is lower. <!-- core -->
 - Lay out by size class and container size, never device idiom. iPhone apps are resizable on iOS 27.
 - Foldable layouts (iOS 27.1+): use `ArrangementView` for two related panes and `GeometryProxy.reservedRegions(kind:)` for custom layouts near the fold or cameras. Never drive layout from the hinge angle or the device model. <!-- core -->

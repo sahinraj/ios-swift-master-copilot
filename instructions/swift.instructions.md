@@ -21,7 +21,7 @@ description: Swift, SwiftUI and SwiftData coding rules applied to every Swift fi
 - List and lazy stack rows have a single root view.
 - Never write a conditional `.if { }` modifier. Use ternaries inside modifier arguments so structural identity survives.
 - Navigation uses `NavigationStack`/`NavigationSplitView` with value-based `navigationDestination`. `NavigationView` is soft-deprecated.
-- Xcode 27: never give a `@State` property a default value and also assign it in `init`. Fix `ContentBuilder` ambiguity with trailing-closure forms.
+- Xcode 27 (TN3211): never give a `@State` property a default value and also assign it in `init`, and assign other stored properties before any `@State` one. Fix `ContentBuilder` errors with closure forms, `TupleContent` and explicit `EmptyContent()`.
 - Gate iOS 26 and iOS 27 APIs with `if #available(iOS 27, *)` or `@available(anyAppleOS 27, *)` when the deployment target is lower.
 - Foldable layouts (iOS 27.1+): use `ArrangementView` for two related panes and `GeometryProxy.reservedRegions(kind:)` for custom layouts near the fold or cameras. Never drive layout from the hinge angle or the device model.
 - Use `@Query` inside views. Use `ResultsObserver` (iOS 27+) for query-driven state outside views. Use `@ModelActor` for background writes.
