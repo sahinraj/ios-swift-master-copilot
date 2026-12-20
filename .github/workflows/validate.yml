@@ -16,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check shell syntax
-        run: bash -n install.sh docs/install.sh evals/score.sh scripts/*.sh tests/*.sh
+        run: bash -n install.sh docs/install.sh evals/*.sh scripts/*.sh tests/*.sh
       - name: Check rules are in sync
         run: scripts/sync-rules.sh --check
       - name: Test rules sync
@@ -31,5 +31,7 @@ jobs:
         run: bash tests/evals_test.sh
       - name: Test eval collector
         run: bash tests/collect_test.sh
+      - name: Test eval runner and compile check
+        run: bash tests/run_test.sh
       - name: Test Claude Code plugin manifests
         run: bash tests/plugin_test.sh
