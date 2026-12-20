@@ -1,0 +1,2 @@
++ @State (private )?var counter: Int[[:space:]]*$	drops the inline default so the init value is used
+- @State (private )?var counter: Int = 	no inline default next to an init assignment

@@ -192,7 +192,7 @@ cd ~/Developer/ios-swift-master-copilot && git pull && ./install.sh personal   #
 
 ## Benchmark
 
-`evals/` holds twelve real Swift tasks (Observation migration and tracking, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility, iPhone Duo layout and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill, save the answers and compare:
+`evals/` holds eighteen real Swift tasks (Observation migration and tracking, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility, iPhone Duo layout, the Xcode 27 `@State` and `ContentBuilder` changes, Swift Testing UI tests and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill, save the answers and compare:
 
 ```bash
 evals/score.sh evals/results/baseline evals/results/with-skill

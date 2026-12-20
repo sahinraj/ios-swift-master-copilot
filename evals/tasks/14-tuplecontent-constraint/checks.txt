@@ -1,0 +1,2 @@
++ TupleContent<Text, Text>	constrains on TupleContent, the type the unified builder produces
+- where Content == VStack<TupleView	drops the TupleView constraint on an iOS 27 target

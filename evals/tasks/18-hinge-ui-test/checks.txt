@@ -1,0 +1,6 @@
++ XCUIDevice\.shared\.hinge	uses the XCUIHinge from XCUIDevice
++ \.angle	sets the hinge angle
++ waitForExistence	waits for the pane instead of sleeping
+- XCTestCase	no XCTestCase subclass
+- sleep\(	no sleeps
+- UIDevice\.current	no device checks to find the hinge

@@ -1,0 +1,6 @@
++ import XCUIAutomation	imports XCUIAutomation for UI automation
++ import Testing	imports Swift Testing
++ @Test	declares a Swift Testing test
++ waitForExistence	waits for the home screen instead of sleeping
+- XCTestCase	no XCTestCase subclass
+- sleep\(	no sleeps

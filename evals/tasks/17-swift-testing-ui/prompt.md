@@ -1,0 +1,1 @@
+We're on Xcode 27.3. Write a UI test for our login screen: type an email into the field with identifier "email", tap the "signIn" button, and check that the "home" screen appears. Use Swift Testing, not XCTestCase.

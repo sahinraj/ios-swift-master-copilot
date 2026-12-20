@@ -1,0 +1,2 @@
++ #else	adds an #else branch for the excluded case
++ EmptyContent\(\)|EmptyView\(\)	supplies an explicit empty view value
