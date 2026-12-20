@@ -12,12 +12,16 @@ Contributions that improve accuracy, compatibility, or installation safety are w
 
    ```bash
    scripts/sync-rules.sh --check
+   scripts/lint.sh
    ./install.sh verify
-   bash tests/install_test.sh
-   bash tests/sync_rules_test.sh
+   for t in tests/*.sh; do bash "$t" || break; done
    ```
 
+   `scripts/lint.sh` checks the skill's name and description length, that every reference file is in both routing tables, that relative links resolve and that `CHANGELOG.md` matches the version in `install.sh`.
+
 6. Explain which SDK and toolchain versions you verified.
+
+A scheduled workflow (`.github/workflows/watch.yml`) runs `scripts/watch.sh` every Monday. It checks every Swift Evolution proposal the skill cites and every link, and keeps one open issue, "Weekly update check", listing anything rejected, withdrawn, missing or broken. You can run it yourself with `scripts/watch.sh` (needs `jq`).
 
 Do not include proprietary source code, credentials, personal data, or copyrighted material copied from documentation.
 

@@ -1,0 +1,53 @@
+name: Weekly update check
+
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Mondays 14:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-update-check
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check proposals and links
+        id: check
+        run: |
+          set +e
+          scripts/watch.sh > report.md
+          status=$?
+          set -e
+          cat report.md
+          case "$status" in
+            0) echo "findings=false" >> "$GITHUB_OUTPUT" ;;
+            2) echo "findings=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "The check itself failed (exit $status)" >&2; exit "$status" ;;
+          esac
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINDINGS: ${{ steps.check.outputs.findings }}
+          TITLE: Weekly update check
+        run: |
+          number="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
+          if [[ "$FINDINGS" == "true" ]]; then
+            if [[ -n "$number" ]]; then
+              gh issue edit "$number" --body-file report.md
+            else
+              gh issue create --title "$TITLE" --body-file report.md
+            fi
+          elif [[ -n "$number" ]]; then
+            gh issue close "$number" --comment "Nothing to fix this week. A new issue opens if something comes up."
+          fi

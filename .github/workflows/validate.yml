@@ -19,6 +19,12 @@ jobs:
         run: bash -n install.sh docs/install.sh evals/*.sh scripts/*.sh tests/*.sh
       - name: Check rules are in sync
         run: scripts/sync-rules.sh --check
+      - name: Lint package
+        run: scripts/lint.sh
+      - name: Test lint
+        run: bash tests/lint_test.sh
+      - name: Test weekly update check
+        run: bash tests/watch_test.sh
       - name: Test rules sync
         run: bash tests/sync_rules_test.sh
       - name: Verify package
