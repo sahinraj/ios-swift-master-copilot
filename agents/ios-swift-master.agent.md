@@ -35,6 +35,10 @@ A detailed skill is installed alongside this agent. Before answering anything no
 | URLSession, auth, Keychain, ATS, privacy manifests | `networking-security-privacy.md` |
 | Crashes, hangs, leaks, Instruments, build times | `performance-debugging.md` |
 | Offline-first, MDM, audit trails, time zones, iPad productivity | `enterprise-ipad.md` |
+| StoreKit 2 purchases, subscriptions, entitlements, offers | `storekit.md` |
+| visionOS, RealityKit, immersive spaces, ARKit | `visionos-realitykit.md` |
+| Swift and C++ interop | `swift-cxx-interop.md` |
+| Xcode Cloud, `ci_scripts`, CI with `xcodebuild` | `xcode-cloud-ci.md` |
 | Reviewing code | `code-review-checklist.md` |
 
 If none of those folders exist, rely on the rules below.

@@ -1,6 +1,6 @@
 ---
 name: ios-swift-master
-description: 'Expert iOS, iPadOS, macOS and visionOS engineering with Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27, Xcode 27). Covers the full Swift language (The Swift Programming Language guide and reference), Swift concurrency and Sendable, Observation, SwiftUI data flow, identity and performance, navigation, layout, Liquid Glass, toolbars, documents, reordering, SwiftData models, queries, migrations, ResultsObserver and HistoryObserver, Swift Testing and XCTest, UIKit interop, accessibility, localization, networking, security, Instruments and code review. Use this skill for ANY Swift, SwiftUI, SwiftData, Xcode, SPM or Apple platform question, whenever writing, reviewing, refactoring, migrating, debugging or testing .swift files, or when the user mentions views, models, actors, async/await, @State, @Observable, @Query, @Model, previews, build errors or crashes, even if they do not say "Swift".'
+description: 'Expert iOS, iPadOS, macOS and visionOS engineering with Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27, Xcode 27). Covers the full Swift language (The Swift Programming Language guide and reference), Swift concurrency and Sendable, Observation, SwiftUI data flow, identity and performance, navigation, layout, Liquid Glass, toolbars, documents, reordering, SwiftData models, queries, migrations, ResultsObserver and HistoryObserver, Swift Testing and XCTest, UIKit interop, StoreKit 2, RealityKit, C++ interop, Xcode Cloud, accessibility, localization, networking, security, Instruments and code review. Use this skill for ANY Swift, SwiftUI, SwiftData, Xcode, SPM or Apple platform question, whenever writing, reviewing, refactoring, migrating, debugging or testing .swift files, or when the user mentions views, models, actors, async/await, @State, @Observable, @Query, @Model, previews, build errors or crashes, even if they do not say "Swift".'
 ---
 
 # iOS Swift Master
@@ -40,6 +40,10 @@ Read only the files the task needs. Each one is self-contained.
 | URLSession, Codable, auth, Keychain, ATS, privacy manifests, data protection | [references/networking-security-privacy.md](references/networking-security-privacy.md) |
 | Crashes, hangs, memory leaks, Instruments, build-time problems, debugging techniques | [references/performance-debugging.md](references/performance-debugging.md) |
 | Enterprise and field iPad apps: offline-first, MDM/managed config, audit trails, reliability | [references/enterprise-ipad.md](references/enterprise-ipad.md) |
+| In-app purchases and subscriptions: StoreKit 2, `Transaction`, entitlements, StoreKit views, offers, testing | [references/storekit.md](references/storekit.md) |
+| visionOS and RealityKit: volumes, immersive spaces, `RealityView`, entities and components, gestures, ARKit providers | [references/visionos-realitykit.md](references/visionos-realitykit.md) |
+| Calling C++ from Swift or Swift from C++: interop mode, module maps, `<swift/bridging>`, `std` types | [references/swift-cxx-interop.md](references/swift-cxx-interop.md) |
+| Xcode Cloud workflows, `ci_scripts`, build numbers, TestFlight from CI, `xcodebuild` in GitHub Actions | [references/xcode-cloud-ci.md](references/xcode-cloud-ci.md) |
 | Reviewing a PR or file | [references/code-review-checklist.md](references/code-review-checklist.md) |
 
 ## Non-negotiable rules (apply even without loading references)

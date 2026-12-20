@@ -59,6 +59,10 @@ ios-swift-master-copilot/
 │       ├── networking-security-privacy.md      URLSession, auth, Keychain, ATS, privacy manifests
 │       ├── performance-debugging.md            Crashes, hangs, leaks, Instruments, build times
 │       ├── enterprise-ipad.md                  Offline-first, MDM, audit trails, time zones
+│       ├── storekit.md                         StoreKit 2 purchases, subscriptions, offers, testing
+│       ├── visionos-realitykit.md              Volumes, immersive spaces, RealityKit, ARKit
+│       ├── swift-cxx-interop.md                Swift and C++ interop, bridging annotations
+│       ├── xcode-cloud-ci.md                   Xcode Cloud, ci_scripts, xcodebuild in CI
 │       └── code-review-checklist.md            Severity-based review checklist
 ├── evals/                                      Benchmark tasks and scorer (with vs without the skill)
 ├── agents/ios-swift-master.agent.md            "iOS Swift Master" custom agent
@@ -98,7 +102,7 @@ cd ios-swift-master-copilot
 ./install.sh verify
 ```
 
-`verify` should report the package as valid with 17 reference files. You can also download the zip from the [latest release](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest), unzip it in the same place and run the same command.
+`verify` should report the package as valid with 21 reference files. You can also download the zip from the [latest release](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest), unzip it in the same place and run the same command.
 
 ## Step 2A: Personal install (VS Code and Copilot CLI, all projects)
 
