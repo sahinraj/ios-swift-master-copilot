@@ -45,6 +45,28 @@ assert_absent "$project/.github/skills/ios-swift-master"
 assert_absent "$project/.github/agents/ios-swift-master.agent.md"
 assert_absent "$project/.github/instructions/swift.instructions.md"
 grep -q '# Existing project guidance' "$project/.github/copilot-instructions.md" || fail "uninstall removed existing project guidance"
+assert_absent "$project/.claude"
+
+claude_project="$TEST_ROOT/claude-project"
+mkdir -p "$claude_project/.claude/skills/other-skill"
+printf 'keep me\n' > "$claude_project/.claude/skills/other-skill/SKILL.md"
+"$ROOT/install.sh" project "$claude_project" --claude >/dev/null
+"$ROOT/install.sh" project "$claude_project" --claude >/dev/null
+assert_file "$claude_project/.claude/skills/ios-swift-master/SKILL.md"
+assert_file "$claude_project/.claude/skills/ios-swift-master/.ios-swift-master-managed"
+assert_file "$claude_project/.github/skills/ios-swift-master/SKILL.md"
+"$ROOT/install.sh" verify "$claude_project" | grep -q "Found $claude_project/.claude/skills/ios-swift-master/SKILL.md" || fail "verify did not report the Claude Code project skill"
+"$ROOT/install.sh" uninstall-project "$claude_project" >/dev/null
+assert_absent "$claude_project/.claude/skills/ios-swift-master"
+assert_file "$claude_project/.claude/skills/other-skill/SKILL.md"
+
+unmanaged="$TEST_ROOT/unmanaged-project"
+mkdir -p "$unmanaged/.claude/skills/ios-swift-master"
+printf 'hand written\n' > "$unmanaged/.claude/skills/ios-swift-master/notes.txt"
+if "$ROOT/install.sh" project "$unmanaged" --claude >/dev/null 2>&1; then
+  fail "project --claude replaced a folder it did not install"
+fi
+assert_file "$unmanaged/.claude/skills/ios-swift-master/notes.txt"
 
 "$ROOT/install.sh" personal --copy --claude >/dev/null
 assert_file "$HOME/.copilot/skills/ios-swift-master/SKILL.md"

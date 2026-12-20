@@ -38,12 +38,13 @@ Usage:
       --claude  also link the skill into ~/.claude/skills and the agent into ~/.claude/agents
       --force   replace existing non-managed files (a timestamped backup is kept)
 
-  ./install.sh project <path-to-repo> [--force]
+  ./install.sh project <path-to-repo> [--claude] [--force]
       Install into one repository (required for Copilot for Xcode). Files are copied so they can be committed.
         .github/skills/$SKILL_NAME/
         .github/agents/$AGENT_FILE
         .github/instructions/swift.instructions.md
         .github/copilot-instructions.md   (managed block appended or updated, your content is kept)
+      --claude  also copy the skill into .claude/skills/$SKILL_NAME for Claude Code
 
   ./install.sh uninstall-personal
   ./install.sh uninstall-project <path-to-repo>
@@ -177,8 +178,15 @@ install_project() {
   place "$SRC_AGENT" "$repo/.github/agents/$AGENT_FILE" copy
   place "$SRC_INSTRUCTIONS" "$repo/.github/instructions/swift.instructions.md" copy
   merge_block "$repo/.github/copilot-instructions.md"
+  if [[ "$ALSO_CLAUDE" == 1 ]]; then
+    place "$SRC_SKILL" "$repo/.claude/skills/$SKILL_NAME" copy
+  fi
   echo
-  info "Next: commit .github/ so teammates and Copilot cloud agent get it."
+  if [[ "$ALSO_CLAUDE" == 1 ]]; then
+    info "Next: commit .github/ and .claude/ so teammates, Copilot cloud agent and Claude Code get it."
+  else
+    info "Next: commit .github/ so teammates and Copilot cloud agent get it."
+  fi
   info "In Xcode: reopen the project in Copilot for Xcode and pick 'iOS Swift Master' in the agent menu."
 }
 
@@ -200,6 +208,8 @@ uninstall_project() {
   echo "Removing project install from $repo/.github"
   local skill="$repo/.github/skills/$SKILL_NAME"
   [[ -e "$skill/.ios-swift-master-managed" ]] && { rm -rf "$skill"; ok "Removed $skill"; }
+  local claude_skill="$repo/.claude/skills/$SKILL_NAME"
+  [[ -e "$claude_skill/.ios-swift-master-managed" ]] && { rm -rf "$claude_skill"; ok "Removed $claude_skill"; }
   local agent="$repo/.github/agents/$AGENT_FILE"
   [[ -f "$agent" ]] && grep -q "iOS Swift Master" "$agent" && { rm -f "$agent"; ok "Removed $agent"; }
   local instr="$repo/.github/instructions/swift.instructions.md"
@@ -220,7 +230,8 @@ verify() {
   done
   if [[ -n "$repo" ]]; then
     for p in "$repo/.github/skills/$SKILL_NAME/SKILL.md" "$repo/.github/agents/$AGENT_FILE" \
-             "$repo/.github/instructions/swift.instructions.md" "$repo/.github/copilot-instructions.md"; do
+             "$repo/.github/instructions/swift.instructions.md" "$repo/.github/copilot-instructions.md" \
+             "$repo/.claude/skills/$SKILL_NAME/SKILL.md"; do
       [[ -e "$p" ]] && ok "Found $p" || info "Not installed: $p"
     done
   fi

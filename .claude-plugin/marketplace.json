@@ -1,0 +1,24 @@
+{
+  "name": "ios-swift-master",
+  "owner": {
+    "name": "Sahin Nisar Raj",
+    "url": "https://github.com/sahinraj"
+  },
+  "description": "Swift and Apple platform plugins by Sahin Nisar Raj: the iOS Swift Master knowledge skill and the iOS Agent Playbook process skill.",
+  "plugins": [
+    {
+      "name": "ios-swift-master",
+      "source": "./",
+      "description": "Swift 6.4, SwiftUI and SwiftData knowledge for the iOS 27 and Xcode 27 SDKs.",
+      "category": "development",
+      "tags": ["ios", "swift", "swiftui", "swiftdata", "xcode"]
+    },
+    {
+      "name": "ios-playbook",
+      "source": { "source": "github", "repo": "sahinraj/ios-agent-playbook" },
+      "description": "Planning, slicing and verification playbook for iOS work. Pairs with iOS Swift Master.",
+      "category": "development",
+      "tags": ["ios", "swift", "planning", "verification"]
+    }
+  ]
+}

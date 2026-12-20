@@ -36,6 +36,7 @@ The script clones the repo into `~/.ios-swift-master` (override with `IOS_SWIFT_
 ```
 ios-swift-master-copilot/
 ├── install.sh                                  Installer (personal, project, uninstall, verify)
+├── .claude-plugin/                             Claude Code plugin and marketplace manifests
 ├── CHANGELOG.md                                Release notes
 ├── rules/rules.md                              Source of truth for the non-negotiable rules
 ├── scripts/sync-rules.sh                       Copies the rules into the skill, agent and instructions
@@ -161,6 +162,29 @@ git commit -m "Add iOS Swift Master Copilot skill, agent and instructions"
 ```
 Teammates get the agent in VS Code and Xcode, and Copilot cloud agent and Copilot code review pick up the skill from `.github/skills`.
 
+## Step 2C: Claude Code
+
+Install it as a plugin. In Claude Code, run:
+
+```
+/plugin marketplace add sahinraj/ios-swift-master-copilot
+/plugin install ios-swift-master@ios-swift-master
+```
+
+The same marketplace also lists the [iOS Agent Playbook](https://github.com/sahinraj/ios-agent-playbook), the planning and verification process that pairs with this skill:
+
+```
+/plugin install ios-playbook@ios-swift-master
+```
+
+To share the skill with everyone who opens a repo in Claude Code, add `--claude` to the project install. It also copies the skill into `.claude/skills/ios-swift-master/`, ready to commit:
+
+```bash
+./install.sh project ~/path/to/YourApp --claude
+```
+
+Use one or the other, not both, so Claude Code doesn't load two copies of the skill. The Copilot custom agent isn't part of the plugin; in Claude Code the skill loads on its own when a prompt matches.
+
 ## Step 3: Try it
 
 Good first prompts:
@@ -190,6 +214,8 @@ cd ~/Developer/ios-swift-master-copilot && git pull && ./install.sh personal   #
 ./install.sh project ~/path/to/YourApp   # re-copies, updates the managed block
 ```
 
+In Claude Code, run `/plugin marketplace update ios-swift-master`.
+
 ## Benchmark
 
 `evals/` holds eighteen real Swift tasks (Observation migration and tracking, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility, iPhone Duo layout, the Xcode 27 `@State` and `ContentBuilder` changes, Swift Testing UI tests and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill, save the answers and compare:
@@ -206,6 +232,7 @@ See [evals/README.md](evals/README.md) for how to run it and add tasks.
 ./install.sh uninstall-personal
 ./install.sh uninstall-project ~/path/to/YourApp
 ```
+In Claude Code, run `/plugin uninstall ios-swift-master@ios-swift-master`.
 Only files created by this installer are removed. Your own content in `copilot-instructions.md` stays.
 
 ## Customizing
