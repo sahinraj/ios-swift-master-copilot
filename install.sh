@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-VERSION="1.3.1 (Swift 6.4, iOS 27.1, Xcode 27.3 RC)"
+VERSION="1.3.2 (Swift 6.4, iOS 27.1, Xcode 27.3 RC)"
 SKILL_NAME="ios-swift-master"
 AGENT_FILE="ios-swift-master.agent.md"
 BLOCK_START="<!-- ios-swift-master:start -->"
