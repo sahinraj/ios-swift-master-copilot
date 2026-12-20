@@ -54,7 +54,7 @@ Keep praise short and specific. Do not rewrite the whole PR; suggest the smalles
 - [ ] Views small, with narrow inputs; sections extracted as `View` types.
 - [ ] `init` and `body` free of expensive work and side effects.
 - [ ] `@State` private and owned; not initialized from changing parameters.
-- [ ] Xcode 27: no `@State` with both a default value and an `init` assignment.
+- [ ] Xcode 27: no `@State` with both a default value and an `init` assignment; other stored properties assigned before `@State` in `init`.
 - [ ] `@Observable` used for new reference state; property types Equatable where possible.
 - [ ] Stable `ForEach` identity; no `indices` + `\.self` on mutable data; no ids generated in body.
 - [ ] List rows have a single root view.

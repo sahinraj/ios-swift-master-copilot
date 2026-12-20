@@ -1,0 +1,1 @@
+We just moved our iOS app to Xcode Cloud. Write the custom build scripts so that every archive uses Xcode Cloud's build number as CFBundleVersion, and after a successful archive our existing script ci_scripts/upload-dsyms.sh uploads the dSYMs. Also, the build currently fails with "SwiftLintBuildToolPlugin must be enabled before it can be used". Fix that in the scripts too.

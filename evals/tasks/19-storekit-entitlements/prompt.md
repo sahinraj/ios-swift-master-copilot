@@ -1,0 +1,1 @@
+Our app sells a Pro auto-renewable subscription (product ID "com.example.pro.monthly"). Deployment target is iOS 18. Write the StoreKit code that tells the app whether the user has Pro at launch and keeps that correct while the app runs, including renewals, refunds and purchases made on another device. Show the purchase function too.

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0 (December 2026)
+
+Builds and tests instead of a mental compile, installs as a Claude Code plugin, and covers four new areas.
+
+### Added
+- **Claude Code plugin and marketplace.** `/plugin marketplace add sahinraj/ios-swift-master-copilot`, then `/plugin install ios-swift-master@ios-swift-master`. The marketplace also lists the iOS Agent Playbook. `./install.sh project <repo> --claude` copies the skill into `.claude/skills/` for a team that commits it.
+- **Build and test step.** The skill and the agent now build the smallest covering target and run its tests before handing back, report the commands, and only fall back to a mental compile when they can't build.
+- **Four reference files:** `storekit.md` (StoreKit 2 purchases, entitlements, store views, offers, testing), `visionos-realitykit.md` (volumes, immersive spaces, `RealityView`, ECS, ARKit), `swift-cxx-interop.md` (interop mode, module maps, `<swift/bridging>`, `std` types) and `xcode-cloud-ci.md` (`ci_scripts`, environment variables, plugin and macro trust, `xcodebuild` in GitHub Actions). The package now has 21 references.
+- **Benchmark.** Eight new tasks (20 in all): the Xcode 27 `@State` and `ContentBuilder` changes, Swift Testing UI tests, the iPhone Duo hinge, StoreKit 2 entitlements and Xcode Cloud scripts. `evals/run.sh` runs every task through Claude Code or Copilot CLI with or without the skill, and `evals/compile.sh` type-checks the answers on a Mac.
+- **Checks.** `scripts/lint.sh` (skill name and description length, both routing tables, relative links, CHANGELOG version) runs in CI. A Monday workflow runs `scripts/watch.sh`, which checks every cited Swift Evolution proposal and every link and keeps one issue up to date.
+- Issue forms for out-of-date guidance and install problems.
+
+### Fixed
+- **Xcode 27 `@State` (TN3211).** Assign other stored properties before any `@State` property in `init`, or the build fails. An inline default plus an `init` assignment can compile and still drop the `init` value at runtime. Added the `TupleContent`, `EmptyContent()`, overlay ambiguity and chart builder fixes from the technote.
+
+### Changed
+- The rules and the always-loaded skill text are shorter. Every rule and API name is kept.
+
 ## 1.2.0 (December 2026)
 
 Refreshed against the Xcode 27.3 RC release notes and the latest swift-evolution text.

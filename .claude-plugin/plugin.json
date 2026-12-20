@@ -1,0 +1,15 @@
+{
+  "name": "ios-swift-master",
+  "displayName": "iOS Swift Master",
+  "version": "1.3.0",
+  "description": "Swift 6.4, SwiftUI and SwiftData skill for the iOS 27 and Xcode 27 SDKs. Writes, reviews, migrates, tests and debugs Swift code, then builds and tests before handing back.",
+  "author": {
+    "name": "Sahin Nisar Raj",
+    "url": "https://github.com/sahinraj"
+  },
+  "homepage": "https://sahinraj.github.io/ios-swift-master-copilot/",
+  "repository": "https://github.com/sahinraj/ios-swift-master-copilot",
+  "license": "MIT",
+  "keywords": ["ios", "swift", "swiftui", "swiftdata", "xcode", "swift-testing", "agent-skills"],
+  "agents": []
+}

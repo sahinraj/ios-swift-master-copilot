@@ -1,0 +1,2 @@
++ \.overlay[[:space:]]*(\(alignment:[^)]*\)[[:space:]]*)?\{	uses the closure form of overlay
+- \.overlay\([[:space:]]*Color	does not pass the styled ShapeStyle directly

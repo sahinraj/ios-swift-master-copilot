@@ -76,13 +76,15 @@ HStack {
 ### 1. Source-breaking changes (fix these first when upgrading to Xcode 27)
 
 #### `@State` is now a macro
-- Reference types stored in `@State` are initialized **lazily, once per view lifetime**. This behavior is back-deployed to iOS 17 / macOS 14 and aligned releases when built with Xcode 27.
-- New compile error pattern: a `@State` property with a default value that is also assigned in `init`:
+- `@State` is a macro, not a property wrapper. A reference type stored in `@State` is created once, when the view is first created, instead of on every view init. Apple back-ported this to iOS 17, macOS 14 and aligned releases (WWDC26 "What's new in SwiftUI").
+- The compiler now treats a `@State` property like any other stored property during `init`. Three patterns change:
+
+1. **Assign every other stored property before any `@State` property.** Assigning `@State` first now fails with `'self' used in property access '_counter' before 'super.init' call` or `variable 'self.counter' used before being initialized`:
 ```swift
-// Error in Xcode 27: 'self.title' used before being initialized
+// Error in Xcode 27: 'self' used in property access '_draft' before 'super.init' call
 struct PageEditor: View {
-    @State private var draft = Draft()
     let title: String
+    @State private var draft: Draft
     init(title: String) {
         self.draft = Draft(title: title)
         self.title = title
@@ -90,20 +92,31 @@ struct PageEditor: View {
     var body: some View { Text(draft.title) }
 }
 
-// Fix: remove the default value, initialize once in init
+// Fix: plain stored properties first, then @State
 struct PageEditor: View {
-    @State private var draft: Draft
     let title: String
+    @State private var draft: Draft
     init(title: String) {
-        self.draft = Draft(title: title)
         self.title = title
+        self.draft = Draft(title: title)
     }
     var body: some View { Text(draft.title) }
 }
 ```
-  Reordering assignments is the wrong fix. Assigning a new value to an already-defaulted `@State` never updated the displayed state anyway.
-- Stacking another property wrapper on a `@State` property can produce "invalid redeclaration of synthesized property". Restructure so backing storage names do not collide.
-- Views relying on a synthesized private memberwise init used from an extension may need an explicit initializer.
+   Apple's WWDC26 example fixes this error by removing the inline default, but TN3211 shows the order matters too. Do both: no inline default, and `@State` assigned last.
+2. **Never give a `@State` property an inline default and also assign it in `init`.** Even when it compiles, the inline default wins and the `init` value is thrown away at runtime, so the view silently shows the default. Remove the inline default:
+```swift
+// Shows 0, never 42
+@State private var counter: Int = 0
+init() { self.counter = 42 }
+
+// Fix
+@State private var counter: Int
+init() { self.counter = 42 }
+```
+3. **Don't stack another property wrapper on `@State`.** It fails with `invalid redeclaration of synthesized property '_counter'`. Remove the other wrapper.
+
+- A view with a `private` `@State` property no longer gets the synthesized private memberwise init, so `self.init(bar:baz:)` from an extension fails with "no exact matches in call to initializer". Write that init explicitly.
 - Reference: TN3211, "Resolving SwiftUI source incompatibilities for State and ContentBuilder".
 
 #### `ContentBuilder` unifies result builders
@@ -117,8 +130,33 @@ Text("Hold short").overlay(Color.red.opacity(0.4).blendMode(.multiply))
 // After
 Text("Hold short").overlay { Color.red.opacity(0.4).blendMode(.multiply) }
 ```
-  - A type in another module named like a SwiftUI type (e.g. its own `Color`) may now be ambiguous. Qualify as `SwiftUI.Color`.
-  - Swift Charts with deeply branching content and a deployment target below 27 can type-check slowly. Extract branches into `@ChartContentBuilder` functions.
+  - A type in another module named like a SwiftUI type (e.g. its own `Color` with a `clear` member) may now be ambiguous (`ambiguous use of 'clear'`). Qualify as `SwiftUI.Color`.
+  - A generic constraint that spells `TupleView` fails with `cannot convert value of type 'VStack<TupleContent<Text, Text>>' to expected argument type 'VStack<TupleView<(Text, Text)>>'`, because builders now produce `TupleContent`. Prefer `some View`. When the concrete type is required and the deployment target is 27, write `TupleContent`. Below 27, where `TupleContent` isn't available, keep `TupleView` and build it explicitly:
+```swift
+// Deployment target 27
+extension CardView where Content == VStack<TupleContent<Text, Text>> {
+    init(title: String, subtitle: String) {
+        self = CardView { VStack { Text(title); Text(subtitle) } }
+    }
+}
+// Deployment target below 27
+extension CardView where Content == VStack<TupleView<(Text, Text)>> {
+    init(title: String, subtitle: String) {
+        self = CardView { VStack { TupleView((Text(title), Text(subtitle))) } }
+    }
+}
+```
+  - With MapKit in scope (even without `import MapKit` in that file, unless member import visibility is on), an empty nested builder, or an `#if` block whose only branch is compiled out, fails with `return type of property 'body' requires that 'EmptyMapContent' conform to 'View'`. Write `EmptyContent()` (or `EmptyView()`) explicitly, and give the `#if` an `#else` branch that returns it:
+```swift
+Group {
+    #if SHOW_DEBUG
+    DebugPanel()
+    #else
+    EmptyContent()
+    #endif
+}
+```
+  - Swift Charts with about ten or more `if`/`else if`/`switch` branches and a deployment target below 27 can hit "unable to type-check this expression in reasonable time". Extract the branches into a `@ChartContentBuilder` function that returns `some ChartContent`. This doesn't happen with a 27 deployment target.
 - You can annotate your own helpers: `@ContentBuilder func legend() -> some View { }`.
 
 ### 2. Look and feel refresh

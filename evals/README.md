@@ -11,6 +11,30 @@ The scorer only looks inside fenced code blocks, so an answer that explains "don
 
 ## Running it
 
+### Automatic (Claude Code or Copilot CLI)
+
+`run.sh` sends every prompt to the agent without a chat window, each in a new empty folder, and saves the answers:
+
+```bash
+evals/run.sh baseline   --agent copilot --without-skill --model <model>
+evals/run.sh with-skill --agent copilot --with-skill    --model <model>
+evals/score.sh evals/results/baseline evals/results/with-skill
+```
+
+Use `--agent claude` for Claude Code. For `--with-skill`, each folder gets a copy of the skill as a project skill. For `--without-skill` the folder is empty, Claude Code runs with skills turned off, and a Copilot run stops if the skill is still installed in `~/.copilot/skills` (run `./install.sh uninstall-personal` first). Saved answers are skipped, so if a task fails, run the same command again. `--tasks 13,17` runs a few tasks, `--redo` runs them again, and `--cmd '<command>'` works with any other agent: it gets the prompt on stdin and prints the answer.
+
+Use the same model for both runs and note which one, so the comparison is fair.
+
+### Type-check the code (on a Mac)
+
+```bash
+VERBOSE=1 evals/compile.sh evals/results/with-skill
+```
+
+`compile.sh` joins each answer's Swift blocks and runs `swiftc -typecheck` against the iOS Simulator SDK. Many answers are fragments that use the reader's own types, so treat a "no" as a reason to read that answer, not as a fail. Without Xcode it skips.
+
+### By hand (any chat window)
+
 The collector copies each prompt to your clipboard and saves each reply for you. It uses `pbcopy`/`pbpaste` on macOS and `wl-copy`, `xclip` or `xsel` on Linux.
 
 ```bash

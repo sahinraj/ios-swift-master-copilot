@@ -1,0 +1,7 @@
++ Transaction\.updates	listens for transaction updates while the app runs
++ currentEntitlements	reads current entitlements at launch
++ \.finish\(\)	finishes transactions after delivering
++ \.verified	only trusts verified transactions
++ revocationDate	removes access for refunded or revoked transactions
+- SKPaymentQueue	no StoreKit 1 payment queue
+- SKProductsRequest	no StoreKit 1 product requests
