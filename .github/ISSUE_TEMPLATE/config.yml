@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Planning and verification for larger Swift changes
+    url: https://github.com/sahinraj/ios-agent-playbook
+    about: Issues with the iOS Agent Playbook go to its own repository.

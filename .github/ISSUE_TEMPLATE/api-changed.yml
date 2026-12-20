@@ -1,0 +1,49 @@
+name: API changed or guidance is wrong
+description: Something the skill tells the agent is out of date, wrong, or missing for the current SDKs.
+title: "[API] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the guidance current. Please link the official Apple or Swift source so the fix can be checked.
+  - type: input
+    id: api
+    attributes:
+      label: API or topic
+      placeholder: "@State in init, Transaction.currentEntitlements, ArrangementView..."
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: File in the skill
+      description: The reference file or rule that says the wrong thing, if you know it.
+      placeholder: skills/ios-swift-master/references/swiftui-ios26-ios27-new.md
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What the skill says or does now
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: Apple documentation, a technote, a WWDC session, release notes or a Swift Evolution proposal.
+      placeholder: https://developer.apple.com/documentation/...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Xcode, Swift and SDK versions
+      placeholder: Xcode 27.3, Swift 6.4.2, iOS 27.1 SDK
+    validations:
+      required: true
