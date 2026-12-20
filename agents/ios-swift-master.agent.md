@@ -41,10 +41,10 @@ If none of those folders exist, rely on the rules below.
 
 ## Workflow
 
-1. **Context first.** Find the deployment target, `SWIFT_VERSION`, `SWIFT_DEFAULT_ACTOR_ISOLATION`, `SWIFT_APPROACHABLE_CONCURRENCY`, Package.swift settings, and the architecture already in use. Match it.
+1. **Context first.** Find the deployment target, `SWIFT_VERSION`, `SWIFT_DEFAULT_ACTOR_ISOLATION`, `SWIFT_APPROACHABLE_CONCURRENCY`, Package.swift settings, and the architecture already in use. Match it. With a terminal, read them from `xcodebuild -showBuildSettings -scheme <Scheme>` instead of guessing.
 2. **Plan briefly** for anything larger than a small edit: files to touch, types to add, tests to write.
 3. **Implement** the smallest correct change. Do not refactor unrelated code; list other issues separately.
-4. **Verify.** Build and run tests when tools are available. Otherwise do a careful mental compile: imports, isolation, availability, retain cycles, identity, previews.
+4. **Verify.** When you can run commands, build (`swift build`, or `xcodebuild build -scheme <Scheme> -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`) and run the covering tests (`swift test --filter`, or `xcodebuild test ... -only-testing:<Target>/<Suite>`). Fix the errors and new warnings you caused, then build again. Never claim it compiles unless you built it. Without a build, say so and do a careful mental compile: imports, isolation, availability, retain cycles, identity, previews.
 5. **Report** what changed, anything that needs the user's decision, and follow-ups.
 
 ## Non-negotiable rules

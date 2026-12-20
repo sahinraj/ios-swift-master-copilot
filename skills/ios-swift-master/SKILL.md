@@ -16,6 +16,8 @@ Baseline for this skill (December 2026): Swift 6.4.2 (Xcode 27.2), iOS/iPadOS/ma
 3. Scan for the architecture already in use (folders, existing view models or stores, DI style, persistence layer, test framework). Match it. Do not introduce a new pattern unless asked.
 4. If the codebase is large, propose focus areas one at a time and keep a TODO list instead of rewriting everything at once.
 
+When you can run commands, read the settings instead of guessing: `xcodebuild -list` for schemes, then `xcodebuild -showBuildSettings -scheme <Scheme> | grep -E 'DEPLOYMENT_TARGET|SWIFT_VERSION|SWIFT_DEFAULT_ACTOR_ISOLATION|SWIFT_APPROACHABLE_CONCURRENCY|SWIFT_STRICT_CONCURRENCY'`. For a package, read `Package.swift`.
+
 ## Step 1: Load the right reference
 
 Read only the files the task needs. Each one is self-contained.
@@ -104,6 +106,17 @@ Read only the files the task needs. Each one is self-contained.
 - Test business logic without SwiftUI. Use in-memory `ModelConfiguration(isStoredInMemoryOnly: true)` for SwiftData tests. Inject clocks; no sleeps.
 <!-- END GENERATED RULES -->
 
+## Step 2: Build and test before you hand back
+
+When you can run commands (Claude Code, Copilot CLI, VS Code agent mode, Copilot cloud agent):
+
+1. Build the smallest target that covers the change. Package: `swift build`. App: `xcodebuild build -scheme <Scheme> -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`.
+2. Run the tests that cover it. Package: `swift test --filter <SuiteOrTest>`. App: `xcodebuild test -scheme <Scheme> -destination 'platform=iOS Simulator,name=<Device>' -only-testing:<TestTarget>/<Suite>`. Pick a device from `xcrun simctl list devices available`.
+3. Fix every error and every new warning your change caused, then build again. Leave warnings you did not cause alone and mention them.
+4. Report the commands you ran and their result in one or two lines.
+
+If you cannot build (no Mac, no Xcode, signing or a missing dependency stops you), say so plainly and do a careful mental compile instead: imports present, isolation correct, availability gated, no retain cycles in closures, identity stable, previews build. For a full plan, slice and verify process on larger changes, pair this skill with the iOS Agent Playbook (https://github.com/sahinraj/ios-agent-playbook).
+
 ## How to respond
 
 - Lead with the answer or the code. Keep explanations short and practical.
@@ -111,7 +124,7 @@ Read only the files the task needs. Each one is self-contained.
 - When you change existing code, change only what the task requires. Point out other problems separately instead of silently rewriting them. Do not rewrite soft-deprecated APIs the user did not ask about; mention them.
 - When there are real tradeoffs (for example `@Query` in view vs `ResultsObserver` in a store), state the recommendation and the one-line reason.
 - If a request conflicts with these rules, follow the user, but flag the risk in one sentence.
-- After writing code, run a mental compile: imports present, isolation correct, availability gated, no retain cycles in closures, identity stable, previews build.
+- Verify before you hand back, as Step 2 says. Never say code compiles or tests pass unless you ran them.
 
 ## Primary sources
 
