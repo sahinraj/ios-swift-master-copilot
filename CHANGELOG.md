@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.1 (December 2026)
+
+Fixes from the GitHub Copilot code review of the awesome-copilot submission.
+
+### Fixed
+- **StoreKit 2.** Access is granted only from `refreshEntitlements()`, at launch and after every transaction, never from a single transaction that may be expired, revoked or upgraded. Non-renewing subscriptions are checked against an end date the app owns, since `currentEntitlements` keeps them after they end.
+- **Cancellation.** The architecture sample puts the previous state back when a load is cancelled, so no spinner is left on screen. `APIClient` reports cancellation as `APIError.cancelled` instead of a fake HTTP error or a transport error.
+- **Keychain.** `Keychain.save` updates the item in place and adds it only when missing, so a failed write never deletes the saved credential.
+- **SwiftData.** `rollback()` is documented as discarding every unsaved change in the context. Edit sheets use a draft struct or their own `ModelContext`.
+- **Availability.** The rule now gates each API on the release that introduced it (iOS 26 or iOS 27), in the skill, agent and instructions.
+- **Skill description.** The keyword triggers apply only in a Swift or Apple platform project.
+
 ## 1.3.0 (December 2026)
 
 Builds and tests instead of a mental compile, installs as a Claude Code plugin, and covers four new areas.
