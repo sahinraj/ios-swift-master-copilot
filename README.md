@@ -222,7 +222,7 @@ In Claude Code, run `/plugin marketplace update ios-swift-master`.
 
 ## Benchmark
 
-`evals/` holds eighteen real Swift tasks (Observation migration and tracking, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility, iPhone Duo layout, the Xcode 27 `@State` and `ContentBuilder` changes, Swift Testing UI tests and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill through Claude Code or Copilot CLI, then compare:
+`evals/` holds twenty real Swift tasks (Observation migration and tracking, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility, iPhone Duo layout, the Xcode 27 `@State` and `ContentBuilder` changes, Swift Testing UI tests, StoreKit 2 entitlements, Xcode Cloud scripts and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill through Claude Code or Copilot CLI, then compare:
 
 ```bash
 evals/run.sh baseline   --agent copilot --without-skill

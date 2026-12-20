@@ -1,0 +1,6 @@
++ CI_BUILD_NUMBER	uses Xcode Cloud's build number
++ CI_XCODEBUILD_ACTION	runs the build number step only for the archive action
++ CI_XCODEBUILD_EXIT_CODE	checks xcodebuild succeeded, since the post script runs after failures too
++ IDESkipPackagePluginFingerprintValidatation|skipPackagePluginValidation	trusts the build tool plugin
++ set -e	makes the scripts fail loudly
+- sudo 	no sudo, which Xcode Cloud does not allow
