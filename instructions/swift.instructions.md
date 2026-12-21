@@ -5,7 +5,7 @@ description: Swift, SwiftUI and SwiftData coding rules applied to every Swift fi
 # Swift coding rules
 
 <!-- BEGIN GENERATED RULES: edit rules/rules.md, then run scripts/sync-rules.sh -->
-- No force unwraps (`!`), `try!` or `as!` in production paths. Only in tests, previews, or with a comment proving the invariant.
+- No force unwraps (`!`), `try!` or `as!` in production paths. A force unwrap needs a comment proving the invariant; a new `try!` or `as!` outside tests and previews follows the silencer rule below.
 - Swift 6 language mode, complete concurrency checking. Check the deployment target, default actor isolation and approachable concurrency settings before adding annotations.
 - UI code and view models/stores are `@MainActor`. New projects may already default to MainActor isolation; don't add redundant annotations.
 - No `DispatchQueue`, `DispatchGroup`, `OperationQueue` or completion handlers in new code except to bridge legacy APIs. Use `async`/`await`, `TaskGroup`, `AsyncStream`.

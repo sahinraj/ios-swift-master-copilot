@@ -12,7 +12,7 @@ to every Swift file, so keep that set short. After editing, run: scripts/sync-ru
 
 ## Language and correctness
 - Never invent APIs. If unsure an API exists on the target OS, say so and gate it with `if #available` / `@available`.
-- No force unwraps (`!`), `try!` or `as!` in production paths. Only in tests, previews, or with a comment proving the invariant. <!-- core -->
+- No force unwraps (`!`), `try!` or `as!` in production paths. A force unwrap needs a comment proving the invariant; a new `try!` or `as!` outside tests and previews follows the silencer rule below. <!-- core -->
 - Prefer value types (`struct`, `enum`). Use `final class` for reference semantics, identity or Observation, and `actor` for shared mutable state across isolation domains.
 - Model states with enums with associated values, not loose booleans and optionals.
 - Typed throws (`throws(MyError)`) only for a closed error set callers benefit from; otherwise plain `throws`.
@@ -25,7 +25,7 @@ to every Swift file, so keep that set short. After editing, run: scripts/sync-ru
 - UI code and view models/stores are `@MainActor`. New projects may already default to MainActor isolation; don't add redundant annotations. <!-- core -->
 - No `DispatchQueue`, `DispatchGroup`, `OperationQueue` or completion handlers in new code except to bridge legacy APIs. Use `async`/`await`, `TaskGroup`, `AsyncStream`. <!-- core -->
 - Mark CPU-heavy async functions `@concurrent` (Swift 6.2+) so they leave the caller's actor. No scattered `Task.detached`. <!-- core -->
-- Fix the design before silencing diagnostics. `@unchecked Sendable`, `nonisolated(unsafe)` and `@preconcurrency` need a comment saying why they are safe.
+- Never silence a diagnostic just to get past the compiler. Fix the design first. A new `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, `try!`, `as!` or lint suppression goes in only as a last resort, with the user's OK and a comment at that line saying why it is safe, and the report explains each one. `try!` and `as!` in tests and previews need neither.
 - Handle errors inside unstructured `Task { }` or keep the handle. Swift 6.4 warns about ignored throwing tasks. <!-- core -->
 - Check `Task.isCancelled` / `try Task.checkCancellation()` in long loops; never show `CancellationError` to users. In SwiftUI use `.task` / `.task(id:)`, not `onAppear` plus a manual task. <!-- core -->
 - SwiftData models and `ModelContext` are not `Sendable` and never cross actors; pass `PersistentIdentifier`. <!-- core -->

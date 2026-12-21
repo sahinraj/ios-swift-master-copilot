@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.4 (December 2026)
+
+### Changed
+- **Silencer rule.** It now matches the iOS Agent Playbook. A new `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, `try!`, `as!` or lint suppression is a last resort that needs the user's OK and a comment saying why it is safe, and the report explains each one. `try!` and `as!` in tests and previews need neither. Before, a comment alone was enough, and `try!`, `as!` and lint suppressions were not covered. The skill, the Copilot agent, the instructions file, the concurrency reference and the review checklist now say the same thing.
+
 ## 1.3.3 (December 2026)
 
 Follow-up to the fifth GitHub Copilot review of the awesome-copilot submission, which asked for a closer look at cancellation, task lifetimes and error logging.
