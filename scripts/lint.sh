@@ -5,6 +5,7 @@
 #   - every reference file is routed from SKILL.md and the agent, and every route exists
 #   - relative links in the README, SKILL.md and the references point at real files
 #   - the newest CHANGELOG heading matches the version in install.sh
+#   - the README version line and the website show that version and the reference count
 #
 #   scripts/lint.sh            lint this repository
 #   LINT_ROOT=<dir> scripts/lint.sh   lint another copy (used by tests)
@@ -109,6 +110,24 @@ elif [[ "$top" != "$version" ]]; then
   err "newest CHANGELOG heading is '$top' but install.sh VERSION is $version"
 else
   ok "CHANGELOG and install.sh agree on $version"
+fi
+
+# 6. README and website show the current version and reference count
+if [[ -n "$version" ]]; then
+  readme_version="$(grep -oE '^Version [0-9]+\.[0-9]+\.[0-9]+' "$ROOT/README.md" | head -n 1 | awk '{print $2}' || true)"
+  if [[ -n "$readme_version" && "$readme_version" != "$version" ]]; then
+    err "README says Version $readme_version but install.sh VERSION is $version"
+  fi
+  site="$ROOT/docs/index.html"
+  if [[ -f "$site" ]]; then
+    site_version="$(grep -oE 'class="eyebrow">v[0-9]+\.[0-9]+\.[0-9]+' "$site" | head -n 1 | sed 's/.*>v//' || true)"
+    site_refs="$(grep -oE '<strong>[0-9]+</strong><span>focused references' "$site" | head -n 1 | grep -oE '[0-9]+' | head -n 1 || true)"
+    [[ -z "$site_version" || "$site_version" == "$version" ]] \
+      || err "docs/index.html shows v$site_version but install.sh VERSION is $version"
+    [[ -z "$site_refs" || "$site_refs" == "$count" ]] \
+      || err "docs/index.html says $site_refs focused references but there are $count"
+  fi
+  [[ -z "$readme_version" || "$readme_version" == "$version" ]] && ok "README and website match $version and $count references"
 fi
 
 if [[ $errors -gt 0 ]]; then
