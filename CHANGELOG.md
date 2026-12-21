@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.3 (December 2026)
+
+Follow-up to the fifth GitHub Copilot review of the awesome-copilot submission, which asked for a closer look at cancellation, task lifetimes and error logging.
+
+### Fixed
+- **Error logging.** Examples log the error's type as public and its description as private, since error text can hold URLs, file paths, server messages or decoded values. The logging section explains why.
+- **Error messages.** The crew store shows a fixed, localized message instead of raw error text. The networking reference warns that `DecodingError` text can quote response values.
+- **Task lifetimes.** `LiveTracker` ends its loop when its owner is gone and cancels its task in an `isolated deinit`. The `Observations` example keeps its task handle so it can be cancelled, and the ARKit example notes that `anchorUpdates` runs until its task is cancelled.
+
 ## 1.3.2 (December 2026)
 
 Fixes from the second GitHub Copilot review of the awesome-copilot submission.
