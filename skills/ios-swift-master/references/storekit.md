@@ -29,6 +29,12 @@ StoreKit 2 (iOS 15+) for products, purchases, entitlements, subscriptions and th
 final class Store {
     private(set) var products: [Product] = []
     private(set) var purchasedIDs: Set<String> = []
+    private(set) var accessChangesAt: Date?            // next time a period, grace period or pass ends
+    static let groupID = "21430000"                     // your subscription group ID
+    @ObservationIgnored private let ledger: ConsumableLedger
+    @ObservationIgnored private var refreshID = 0       // only the newest refresh may publish
+
+    init(ledger: ConsumableLedger) { self.ledger = ledger }
 
     func load() async {
         do {
@@ -43,7 +49,7 @@ final class Store {
         switch result {
         case .success(let verification):
             let transaction = try verification.payloadValue   // throws for .unverified
-            await deliver(transaction)
+            try await deliver(transaction)                    // throws: leave it unfinished, it comes back
             await transaction.finish()
         case .pending, .userCancelled:
             break
@@ -52,24 +58,50 @@ final class Store {
         }
     }
 
-    func deliver(_ transaction: Transaction) async {
-        // Don't unlock from this one transaction: it can be expired, revoked or
-        // replaced by an upgrade. Recompute access from the current entitlements.
+    func deliver(_ transaction: Transaction) async throws {
+        if transaction.productType == .consumable {
+            // Consumables never appear in currentEntitlements. Credit them here, once,
+            // and persist the change before the caller finishes the transaction.
+            if transaction.revocationDate != nil {
+                // Refunded: never credit it, and take back a credit already given.
+                try await ledger.revoke(transactionID: transaction.id)
+            } else {
+                try await ledger.credit(transaction.productID,
+                                        quantity: transaction.purchasedQuantity,
+                                        transactionID: transaction.id)
+            }
+        }
+        // Don't unlock anything else from this one transaction: it can be expired,
+        // revoked or replaced by an upgrade. Recompute access from the entitlements.
         await refreshEntitlements()
     }
+}
+
+/// Durable, idempotent credits for consumables. Save the balance and each transaction
+/// ID's state (credited or revoked) in one write (SwiftData, a file or your server).
+/// StoreKit can deliver a transaction again, and a refund arrives later as the same
+/// transaction with a `revocationDate`, so both calls must be safe to repeat.
+protocol ConsumableLedger: Sendable {
+    /// Adds the credit unless this ID was already credited or revoked.
+    func credit(_ productID: String, quantity: Int, transactionID: UInt64) async throws
+    /// Marks this ID revoked and takes back its credit if it was given, following your
+    /// refund policy (for example, the balance may go negative or be clamped at zero).
+    func revoke(transactionID: UInt64) async throws
 }
 ```
 - `Product.products(for:)` returns only IDs that exist and are available in the storefront. A missing product is not an error; handle the empty case.
 - Show `product.displayPrice`, never a hard-coded price. Use `product.subscription?.subscriptionPeriod` for the period.
 - In SwiftUI, prefer `@Environment(\.purchase) private var purchase` and `try await purchase(product)` (iOS 17+), which presents the sheet in the right scene. From UIKit on iOS 18.2+, use the purchase API that takes the presenting `UIViewController` (an `NSWindow` on macOS).
-- Grant access only from `refreshEntitlements()` (section 4), at launch and after every transaction, so expired, revoked and upgraded purchases drop out.
+- Grant non-consumables and subscriptions only from `refreshEntitlements()` (section 4), at launch, after every transaction and when access is due to change, so expired, revoked and upgraded purchases drop out.
+- Consumables are the exception: `currentEntitlements` never includes them, so credit each one once in `deliver(_:)`, keyed by `transaction.id`, and finish only after that credit is saved. If saving throws, leave the transaction unfinished so StoreKit delivers it again.
 - `appAccountToken` must be a UUID you can map to your user. It comes back on the transaction for server reconciliation.
 
 ## 3. Listening for transactions
 ```swift
 @main
 struct ShopApp: App {
-    @State private var store = Store()
+    @State private var store = Store(ledger: CoinLedger())   // CoinLedger: your ConsumableLedger
+    @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -78,6 +110,19 @@ struct ShopApp: App {
                     await store.refreshEntitlements()   // access at launch
                     await store.listen()                // lives as long as the window
                 }
+                .subscriptionStatusTask(for: Store.groupID) { _ in
+                    await store.refreshEntitlements()   // renewals, billing issues, grace ending
+                }
+                .task(id: store.accessChangesAt) {
+                    // Drop access when a period or pass ends, even while the app stays open.
+                    guard let date = store.accessChangesAt else { return }
+                    try? await Task.sleep(for: .seconds(max(0, date.timeIntervalSinceNow)))
+                    guard !Task.isCancelled else { return }
+                    await store.refreshEntitlements()
+                }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await store.refreshEntitlements() } }   // back from background
         }
     }
 }
@@ -86,28 +131,67 @@ extension Store {
     func listen() async {
         for await verification in Transaction.updates {
             guard case .verified(let transaction) = verification else { continue }
-            await deliver(transaction)
-            await transaction.finish()
+            do {
+                try await deliver(transaction)
+                await transaction.finish()
+            } catch {
+                // Not finished: StoreKit delivers it again on the next launch.
+            }
         }
     }
 }
 ```
-For a multi-window app, start the listener once from the app delegate or a single owner, not once per window.
+For a multi-window app, start the listener once from the app delegate or a single owner, not once per window. Before a protected action that matters (an export, a paid download), call `refreshEntitlements()` again instead of trusting a value from hours ago.
 
 ## 4. Entitlements and subscription status
 ```swift
 func refreshEntitlements() async {
-    var ids: Set<String> = []
+    refreshID += 1
+    let id = refreshID
+    var entitled: [Transaction] = []
     for await verification in Transaction.currentEntitlements {
         guard case .verified(let transaction) = verification,
               transaction.revocationDate == nil else { continue }
-        if transaction.productType == .nonRenewable {
-            // Non-renewing subscriptions never expire in StoreKit. The app owns the term.
-            guard let end = nonRenewingEnd(for: transaction), end > .now else { continue }
+        entitled.append(transaction)
+    }
+    // The device clock can be set back. Never let "now" fall below the newest
+    // App Store-signed date or the latest time this app has already seen.
+    // This narrows the gap; it is not enforcement (see the note below).
+    let seen = UserDefaults.standard.object(forKey: "store.clockFloor") as? Date ?? .distantPast
+    let now = max(Date.now, seen, entitled.map(\.signedDate).max() ?? .distantPast)
+    UserDefaults.standard.set(now, forKey: "store.clockFloor")
+
+    var ids: Set<String> = []
+    var nextChange: Date?
+    for transaction in entitled {
+        switch transaction.productType {
+        case .nonRenewable:
+            // StoreKit never expires these. The app owns the term.
+            guard let end = nonRenewingEnd(for: transaction), end > now else { continue }
+            nextChange = min(nextChange ?? end, end)
+        case .autoRenewable:
+            // currentEntitlements already drops expired periods and keeps grace periods.
+            // Ask it again when this period ends, or when billing grace ends.
+            var end = transaction.expirationDate
+            if let status = await transaction.subscriptionStatus,           // iOS 17+
+               case .verified(let renewal) = status.renewalInfo,
+               let graceEnd = renewal.gracePeriodExpirationDate,
+               graceEnd > (end ?? .distantPast) {
+                end = graceEnd
+            }
+            if let end, end > now {
+                nextChange = min(nextChange ?? end, end)
+            }
+        default:
+            break
         }
         ids.insert(transaction.productID)
     }
+    // Refreshes overlap (launch, the listener, status changes, becoming active).
+    // A slower, older one must not put back access that a newer one removed.
+    guard id == refreshID else { return }
     purchasedIDs = ids
+    accessChangesAt = nextChange
 }
 
 /// How long each non-renewing subscription lasts is your app's rule, not StoreKit's.
@@ -117,7 +201,9 @@ func nonRenewingEnd(for transaction: Transaction) -> Date? {
     return Calendar.current.date(byAdding: term, to: transaction.purchaseDate)
 }
 ```
+- Several refreshes can run at once, and each one suspends while it reads StoreKit. Tag each run and publish only the newest, so an older run that started before a refund can't restore access after it.
 - `currentEntitlements` holds non-consumables, active auto-renewable subscriptions (subscribed or in grace period) and every non-renewing subscription, even finished ones. It never sets `expirationDate` for a non-renewing subscription, so compute the end date yourself (or on your server) and check it before granting access.
+- An on-device end-date check trusts the device clock. The floor (newest `signedDate`, and the latest time the app has seen) stops the clock going back past what the app already knows, but a reinstall resets it. When access must hold up (paid content, regulated features), have your server check the end date against server time with the App Store Server API, and decide what an offline user gets, for example the last server answer for a short grace window.
 - For one product, use `Transaction.currentEntitlements(for:)` (iOS 18.4). The single-value `Transaction.currentEntitlement(for:)` is deprecated because a customer can have more than one entitling transaction, such as their own plus Family Sharing.
 - `Transaction.latest(for:)` gives the latest transaction for a product, including expired ones. Use the latest transaction for an accurate `expirationDate`.
 - Subscription state: `product.subscription?.status` returns `[Product.SubscriptionInfo.Status]`, with `state` (`.subscribed`, `.expired`, `.inGracePeriod`, `.inBillingRetryPeriod`, `.revoked`) and a verified `renewalInfo`. In SwiftUI, `.subscriptionStatusTask(for: groupID) { statuses in ... }` (iOS 17) keeps it current.
@@ -151,6 +237,8 @@ func nonRenewingEnd(for transaction: Transaction) -> Date? {
 - [ ] `Transaction.updates` listener starts at launch, once.
 - [ ] Only `.verified` transactions unlock content; `finish()` after delivery.
 - [ ] Access comes from current entitlements; refunds and revocations remove it.
+- [ ] Consumables credited once by `transaction.id`, saved before `finish()`; refunds (`revocationDate`) never credit and take back a credit already given.
+- [ ] Access rechecked when a period or grace period ends, on subscription status changes and when the app becomes active; server checks end dates where access must hold up.
 - [ ] `.pending` handled quietly; `.userCancelled` shows nothing.
 - [ ] Prices from `displayPrice`; no hard-coded prices or periods.
 - [ ] Restore button calls `AppStore.sync()` only on tap.

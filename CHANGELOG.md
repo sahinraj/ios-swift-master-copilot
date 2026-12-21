@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.2 (December 2026)
+
+Fixes from the second GitHub Copilot review of the awesome-copilot submission.
+
+### Fixed
+- **StoreKit 2 consumables.** `deliver(_:)` credits a consumable once, keyed by `transaction.id`, through a `ConsumableLedger`, and the transaction is finished only after the credit is saved. A refunded consumable is never credited, and `revoke(transactionID:)` takes back a credit already given. If saving fails, the transaction stays unfinished and StoreKit delivers it again.
+- **StoreKit 2 expiry.** The store publishes `accessChangesAt`, the next time a period, billing grace period or pass ends. The app refreshes entitlements then, on every subscription status change and whenever it becomes active, so access ends on time while the app stays open.
+- **Device clock.** "Now" is never earlier than the newest App Store-signed date or the latest time the app has seen, and the reference explains why real enforcement belongs on a server, with an offline policy.
+- **Overlapping entitlement refreshes.** `refreshEntitlements()` tags each run and only the newest one publishes, so an older run can't restore access after a refund.
+- **Overlapping loads.** Both store examples tag each load and let only the newest one write state, so a slow older request can't replace newer data. A cancelled load goes to `.idle`, never back to `.loading`.
+- **Swift Evolution status.** SE-0568, SE-0569 and SE-0572 move from in review to accepted. SE-0573 and SE-0574 join the in-review list.
+
 ## 1.3.1 (December 2026)
 
 Fixes from the GitHub Copilot code review of the awesome-copilot submission.
