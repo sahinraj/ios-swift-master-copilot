@@ -5,10 +5,18 @@
 The single `ios-swift-master` skill is now nine focused skills, so an agent loads only the area a task touches instead of routing through 21 references. This follows the maintainer review of the awesome-copilot submission.
 
 ### Changed
-- **Nine skills.** `swift-language`, `swift-concurrency`, `swiftui`, `swiftdata`, `ios-version-upgrades`, `ios-app-architecture`, `ios-platform-features`, `ios-accessibility-localization` and `ios-testing-debugging`. Each has its own description, routing table and references. The 21 reference files are unchanged apart from links that now name the skill that holds them.
+- **Nine skills.** `swift-language`, `swift-concurrency`, `swiftui`, `swiftdata`, `ios-version-upgrades`, `ios-app-architecture`, `ios-platform-features`, `ios-accessibility-localization` and `ios-testing-debugging`. Each has its own description, routing table and references. The 21 reference files moved with their skills, and their links now name the skill that holds them. The fixes below are the only other changes.
 - **Rules per skill.** Each skill carries the "Every task" rules plus the sections it needs. The custom agent still carries every rule and now points to the skills instead of single files. Shared text (baseline, workflow, response style, the list of skills) lives in `rules/workflow.md`, and `scripts/sync-rules.sh` writes it into every skill.
 - **Every task rules.** "Never invent APIs" and the silencer rule now come first in `rules/rules.md`, under "Every task", so every skill has them.
 - **Installer.** Installs all nine skills, and removes the old `ios-swift-master` skill when it installed it. `verify` warns if an old copy is left.
+
+### Fixed
+These come from GitHub Copilot's reviews of the awesome-copilot submission and a full pass over every code example.
+- **Finding skills.** The agent loads skills by name when they come from a plugin install, and otherwise checks each skill's folder on its own, so a project with unrelated skills in `.github/skills/` no longer hides the installed ones.
+- **Cancelled loads.** The schedule and crew stores treat `URLError(.cancelled)` as a cancel, not a failure, and go back to `.idle`. The sync engine no longer records a cancelled run as a failure. The crew store now logs the error privately before it shows its fixed message.
+- **StoreKit consumables.** Each consumable is credited to the account in its `appAccountToken`, never to whoever is signed in when the transaction arrives. A transaction with no token stays unfinished.
+- **Paging.** The SwiftData paging example counts the total with a descriptor that has no `fetchLimit` or `fetchOffset`, since `fetchCount` honors both.
+- **Smaller fixes.** JSON requests set `Content-Type`; `.serialized` is described as one at a time, not in order; explicit `any` is required only with the `ExistentialAny` feature; the Foundation Models guide uses `.maximumCount(3)` for "up to three"; the test trait uses `AppClock` instead of a type named `Clock`; the swipe example no longer hides the delete swipe; the immersive space toggle doesn't dismiss a space that never opened; and the sync alert shows a fixed message instead of raw error text.
 
 ### Upgrading
 - Run the install again (one-line, personal or project). Your own `ios-swift-master` folder, if you made one, is left alone with a warning.
