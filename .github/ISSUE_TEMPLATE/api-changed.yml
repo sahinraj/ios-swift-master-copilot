@@ -19,7 +19,7 @@ body:
     attributes:
       label: File in the skill
       description: The reference file or rule that says the wrong thing, if you know it.
-      placeholder: skills/ios-swift-master/references/swiftui-ios26-ios27-new.md
+      placeholder: skills/ios-version-upgrades/references/swiftui-ios26-ios27-new.md
   - type: textarea
     id: wrong
     attributes:

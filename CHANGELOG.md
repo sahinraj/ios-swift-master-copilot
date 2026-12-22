@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0 (December 2026)
+
+The single `ios-swift-master` skill is now nine focused skills, so an agent loads only the area a task touches instead of routing through 21 references. This follows the maintainer review of the awesome-copilot submission.
+
+### Changed
+- **Nine skills.** `swift-language`, `swift-concurrency`, `swiftui`, `swiftdata`, `ios-version-upgrades`, `ios-app-architecture`, `ios-platform-features`, `ios-accessibility-localization` and `ios-testing-debugging`. Each has its own description, routing table and references. The 21 reference files are unchanged apart from links that now name the skill that holds them.
+- **Rules per skill.** Each skill carries the "Every task" rules plus the sections it needs. The custom agent still carries every rule and now points to the skills instead of single files. Shared text (baseline, workflow, response style, the list of skills) lives in `rules/workflow.md`, and `scripts/sync-rules.sh` writes it into every skill.
+- **Every task rules.** "Never invent APIs" and the silencer rule now come first in `rules/rules.md`, under "Every task", so every skill has them.
+- **Installer.** Installs all nine skills, and removes the old `ios-swift-master` skill when it installed it. `verify` warns if an old copy is left.
+
+### Upgrading
+- Run the install again (one-line, personal or project). Your own `ios-swift-master` folder, if you made one, is left alone with a warning.
+- Invoke a skill by its name, like `/swiftui` or `/swiftdata`. `/ios-swift-master` no longer exists. In Claude Code, run `/plugin marketplace update ios-swift-master`.
+
 ## 1.3.4 (December 2026)
 
 ### Changed

@@ -4,14 +4,15 @@
 
 set -euo pipefail
 
-VERSION="1.3.4 (Swift 6.4, iOS 27.1, Xcode 27.3)"
-SKILL_NAME="ios-swift-master"
+VERSION="2.0.0 (Swift 6.4, iOS 27.1, Xcode 27.3)"
+# The single skill that versions before 2.0.0 installed; removed on upgrade if this script put it there.
+LEGACY_SKILL="ios-swift-master"
 AGENT_FILE="ios-swift-master.agent.md"
 BLOCK_START="<!-- ios-swift-master:start -->"
 BLOCK_END="<!-- ios-swift-master:end -->"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_SKILL="$SCRIPT_DIR/skills/$SKILL_NAME"
+SRC_SKILLS="$SCRIPT_DIR/skills"
 SRC_AGENT="$SCRIPT_DIR/agents/$AGENT_FILE"
 SRC_INSTRUCTIONS="$SCRIPT_DIR/instructions/swift.instructions.md"
 SRC_BLOCK="$SCRIPT_DIR/instructions/copilot-instructions-block.md"
@@ -19,6 +20,12 @@ SRC_BLOCK="$SCRIPT_DIR/instructions/copilot-instructions-block.md"
 COPY_MODE=0
 ALSO_CLAUDE=0
 FORCE=0
+
+# Skill folder names, read from skills/ so a new skill needs no change here.
+SKILLS=()
+for _d in "$SRC_SKILLS"/*/; do
+  [[ -f "$_d/SKILL.md" ]] && SKILLS+=("$(basename "$_d")")
+done
 
 info()  { printf '  %s\n' "$*"; }
 ok()    { printf '  [ok] %s\n' "$*"; }
@@ -32,19 +39,21 @@ ios-swift-master installer $VERSION
 Usage:
   ./install.sh personal [--copy] [--claude] [--force]
       Install for all projects on this Mac.
-        Skill  -> ~/.copilot/skills/$SKILL_NAME   (symlink by default)
+        Skills -> ~/.copilot/skills/<skill>   (one symlink per skill by default)
         Agent  -> ~/.copilot/agents/$AGENT_FILE
       --copy    copy files instead of symlinking (use if a tool cannot follow symlinks)
-      --claude  also link the skill into ~/.claude/skills and the agent into ~/.claude/agents
+      --claude  also link the skills into ~/.claude/skills and the agent into ~/.claude/agents
       --force   replace existing non-managed files (a timestamped backup is kept)
 
   ./install.sh project <path-to-repo> [--claude] [--force]
       Install into one repository (required for Copilot for Xcode). Files are copied so they can be committed.
-        .github/skills/$SKILL_NAME/
+        .github/skills/<skill>/           (one folder per skill)
         .github/agents/$AGENT_FILE
         .github/instructions/swift.instructions.md
         .github/copilot-instructions.md   (managed block appended or updated, your content is kept)
-      --claude  also copy the skill into .claude/skills/$SKILL_NAME for Claude Code
+      --claude  also copy the skills into .claude/skills/ for Claude Code
+
+Skills: ${SKILLS[*]}
 
   ./install.sh uninstall-personal
   ./install.sh uninstall-project <path-to-repo>
@@ -54,12 +63,42 @@ EOF
 }
 
 check_sources() {
-  [[ -f "$SRC_SKILL/SKILL.md" ]] || fail "Missing $SRC_SKILL/SKILL.md. Run this script from the unzipped package folder."
+  [[ "${#SKILLS[@]}" -gt 0 ]] || fail "No skills found in $SRC_SKILLS. Run this script from the unzipped package folder."
   [[ -f "$SRC_AGENT" ]] || fail "Missing $SRC_AGENT"
   [[ -f "$SRC_INSTRUCTIONS" ]] || fail "Missing $SRC_INSTRUCTIONS"
-  local name
-  name="$(awk -F': *' '/^name:/{print $2; exit}' "$SRC_SKILL/SKILL.md" | tr -d "\"'")"
-  [[ "$name" == "$SKILL_NAME" ]] || fail "SKILL.md name '$name' does not match folder '$SKILL_NAME'"
+  local skill name
+  for skill in "${SKILLS[@]}"; do
+    name="$(awk -F': *' '/^name:/{print $2; exit}' "$SRC_SKILLS/$skill/SKILL.md" | tr -d "\"'")"
+    [[ "$name" == "$skill" ]] || fail "skills/$skill/SKILL.md name '$name' does not match its folder"
+  done
+}
+
+# place_skills <skills-dir> <link|copy>: one entry per skill.
+place_skills() {
+  local dir="$1" mode="$2" skill
+  for skill in "${SKILLS[@]}"; do place "$SRC_SKILLS/$skill" "$dir/$skill" "$mode"; done
+  remove_legacy "$dir"
+}
+
+# remove_legacy <skills-dir>: drops the pre-2.0 single skill, only if this script installed it.
+remove_legacy() {
+  local p="$1/$LEGACY_SKILL"
+  if [[ -L "$p" || -e "$p/.ios-swift-master-managed" ]]; then
+    rm -rf "$p"; ok "Removed the old single skill $p (replaced by the skills above)"
+  elif [[ -e "$p" ]]; then
+    warn "Left $p in place (not managed by this script). Remove it to avoid loading the old skill twice."
+  fi
+}
+
+# remove_skills <skills-dir>: removes managed skills, including the pre-2.0 one.
+remove_skills() {
+  local dir="$1" skill p
+  for skill in "${SKILLS[@]}" "$LEGACY_SKILL"; do
+    p="$dir/$skill"
+    if [[ -L "$p" || -e "$p/.ios-swift-master-managed" ]]; then rm -rf "$p"; ok "Removed $p"
+    elif [[ -e "$p" ]]; then warn "Skipped $p (not managed by this script)"
+    fi
+  done
 }
 
 backup() {
@@ -150,11 +189,11 @@ install_personal() {
   check_sources
   local mode="link"
   [[ "$COPY_MODE" == 1 ]] && mode="copy"
-  echo "Installing personal skill and agent ($mode mode)"
-  place "$SRC_SKILL" "$HOME/.copilot/skills/$SKILL_NAME" "$mode"
+  echo "Installing personal skills and agent ($mode mode)"
+  place_skills "$HOME/.copilot/skills" "$mode"
   place "$SRC_AGENT" "$HOME/.copilot/agents/$AGENT_FILE" "$mode"
   if [[ "$ALSO_CLAUDE" == 1 ]]; then
-    place "$SRC_SKILL" "$HOME/.claude/skills/$SKILL_NAME" "$mode"
+    place_skills "$HOME/.claude/skills" "$mode"
     place "$SRC_AGENT" "$HOME/.claude/agents/$AGENT_FILE" "$mode"
   fi
   echo
@@ -174,12 +213,12 @@ install_project() {
   check_sources
   repo="$(cd "$repo" && pwd)"
   echo "Installing into $repo/.github"
-  place "$SRC_SKILL" "$repo/.github/skills/$SKILL_NAME" copy
+  place_skills "$repo/.github/skills" copy
   place "$SRC_AGENT" "$repo/.github/agents/$AGENT_FILE" copy
   place "$SRC_INSTRUCTIONS" "$repo/.github/instructions/swift.instructions.md" copy
   merge_block "$repo/.github/copilot-instructions.md"
   if [[ "$ALSO_CLAUDE" == 1 ]]; then
-    place "$SRC_SKILL" "$repo/.claude/skills/$SKILL_NAME" copy
+    place_skills "$repo/.claude/skills" copy
   fi
   echo
   if [[ "$ALSO_CLAUDE" == 1 ]]; then
@@ -192,8 +231,9 @@ install_project() {
 
 uninstall_personal() {
   echo "Removing personal install"
-  for p in "$HOME/.copilot/skills/$SKILL_NAME" "$HOME/.copilot/agents/$AGENT_FILE" \
-           "$HOME/.claude/skills/$SKILL_NAME" "$HOME/.claude/agents/$AGENT_FILE"; do
+  remove_skills "$HOME/.copilot/skills"
+  remove_skills "$HOME/.claude/skills"
+  for p in "$HOME/.copilot/agents/$AGENT_FILE" "$HOME/.claude/agents/$AGENT_FILE"; do
     if [[ -L "$p" || -e "$p/.ios-swift-master-managed" ]]; then rm -rf "$p"; ok "Removed $p"
     elif [[ -f "$p" ]] && grep -q "iOS Swift Master" "$p"; then rm -f "$p"; ok "Removed $p"
     elif [[ -e "$p" ]]; then warn "Skipped $p (not managed by this script)"
@@ -206,35 +246,48 @@ uninstall_project() {
   [[ -d "$repo" ]] || fail "Provide a repository path: ./install.sh uninstall-project /path/to/repo"
   repo="$(cd "$repo" && pwd)"
   echo "Removing project install from $repo/.github"
-  local skill="$repo/.github/skills/$SKILL_NAME"
-  [[ -e "$skill/.ios-swift-master-managed" ]] && { rm -rf "$skill"; ok "Removed $skill"; }
-  local claude_skill="$repo/.claude/skills/$SKILL_NAME"
-  [[ -e "$claude_skill/.ios-swift-master-managed" ]] && { rm -rf "$claude_skill"; ok "Removed $claude_skill"; }
+  local skill
+  for skill in "${SKILLS[@]}" "$LEGACY_SKILL"; do
+    [[ -e "$repo/.github/skills/$skill/.ios-swift-master-managed" ]] && { rm -rf "$repo/.github/skills/$skill"; ok "Removed $repo/.github/skills/$skill"; }
+    [[ -e "$repo/.claude/skills/$skill/.ios-swift-master-managed" ]] && { rm -rf "$repo/.claude/skills/$skill"; ok "Removed $repo/.claude/skills/$skill"; }
+  done
   local agent="$repo/.github/agents/$AGENT_FILE"
   [[ -f "$agent" ]] && grep -q "iOS Swift Master" "$agent" && { rm -f "$agent"; ok "Removed $agent"; }
   local instr="$repo/.github/instructions/swift.instructions.md"
-  [[ -f "$instr" ]] && grep -q "ios-swift-master" "$instr" && { rm -f "$instr"; ok "Removed $instr"; }
+  [[ -f "$instr" ]] && grep -qE "ios-swift-master|iOS Swift Master" "$instr" && { rm -f "$instr"; ok "Removed $instr"; }
   remove_block "$repo/.github/copilot-instructions.md"
 }
 
 verify() {
   local repo="${1:-}"
   echo "ios-swift-master $VERSION"
-  check_sources && ok "Package is valid (name matches folder, all files present)"
-  local refs
-  refs="$(find "$SRC_SKILL/references" -name '*.md' | wc -l | tr -d ' ')"
-  ok "$refs reference files"
-  for p in "$HOME/.copilot/skills/$SKILL_NAME/SKILL.md" "$HOME/.copilot/agents/$AGENT_FILE" \
-           "$HOME/.claude/skills/$SKILL_NAME/SKILL.md" "$HOME/.claude/agents/$AGENT_FILE"; do
+  check_sources && ok "Package is valid (names match folders, all files present)"
+  local refs skill p
+  refs="$(find "$SRC_SKILLS" -path '*/references/*.md' | wc -l | tr -d ' ')"
+  ok "${#SKILLS[@]} skills, $refs reference files"
+  # report <skills-dir>: one line per skill, plus a warning for a leftover pre-2.0 skill.
+  report() {
+    for skill in "${SKILLS[@]}"; do
+      p="$1/$skill/SKILL.md"
+      [[ -e "$p" ]] && ok "Found $p" || info "Not installed: $p"
+    done
+    [[ -e "$1/$LEGACY_SKILL" ]] && warn "Old single skill still present: $1/$LEGACY_SKILL (run the install again, or remove it)"
+    return 0
+  }
+  report "$HOME/.copilot/skills"
+  report "$HOME/.claude/skills"
+  for p in "$HOME/.copilot/agents/$AGENT_FILE" "$HOME/.claude/agents/$AGENT_FILE"; do
     [[ -e "$p" ]] && ok "Found $p" || info "Not installed: $p"
   done
   if [[ -n "$repo" ]]; then
-    for p in "$repo/.github/skills/$SKILL_NAME/SKILL.md" "$repo/.github/agents/$AGENT_FILE" \
-             "$repo/.github/instructions/swift.instructions.md" "$repo/.github/copilot-instructions.md" \
-             "$repo/.claude/skills/$SKILL_NAME/SKILL.md"; do
+    report "$repo/.github/skills"
+    for p in "$repo/.github/agents/$AGENT_FILE" \
+             "$repo/.github/instructions/swift.instructions.md" "$repo/.github/copilot-instructions.md"; do
       [[ -e "$p" ]] && ok "Found $p" || info "Not installed: $p"
     done
+    [[ -d "$repo/.claude/skills" ]] && report "$repo/.claude/skills"
   fi
+  return 0
 }
 
 cmd="${1:-help}"

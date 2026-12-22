@@ -2,17 +2,22 @@
 
 <!--
 This file is the only place to edit the rules. scripts/sync-rules.sh copies them into:
-  skills/ios-swift-master/SKILL.md         every rule, grouped by section
   agents/ios-swift-master.agent.md         every rule, grouped by section
+  skills/<skill>/SKILL.md                  "Every task" plus the sections named on the
+                                           skill's "rules:" comment line, wrapped in the
+                                           shared text from rules/workflow.md
   instructions/swift.instructions.md       only rules marked core, as one flat list
 Format: each "## " line starts a section, each rule is one "- " line. Mark a rule with a
 trailing core comment (see below) to also put it in swift.instructions.md, which is applied
 to every Swift file, so keep that set short. After editing, run: scripts/sync-rules.sh
 -->
 
-## Language and correctness
+## Every task
 - Never invent APIs. If unsure an API exists on the target OS, say so and gate it with `if #available` / `@available`.
-- No force unwraps (`!`), `try!` or `as!` in production paths. A force unwrap needs a comment proving the invariant; a new `try!` or `as!` outside tests and previews follows the silencer rule below. <!-- core -->
+- Never silence a diagnostic just to get past the compiler. Fix the design first. A new `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, `try!`, `as!` or lint suppression goes in only as a last resort, with the user's OK and a comment at that line saying why it is safe, and the report explains each one. `try!` and `as!` in tests and previews need neither. <!-- core -->
+
+## Language and correctness
+- No force unwraps (`!`), `try!` or `as!` in production paths. A force unwrap needs a comment proving the invariant; a new `try!` or `as!` outside tests and previews follows the silencer rule. <!-- core -->
 - Prefer value types (`struct`, `enum`). Use `final class` for reference semantics, identity or Observation, and `actor` for shared mutable state across isolation domains.
 - Model states with enums with associated values, not loose booleans and optionals.
 - Typed throws (`throws(MyError)`) only for a closed error set callers benefit from; otherwise plain `throws`.
@@ -25,7 +30,6 @@ to every Swift file, so keep that set short. After editing, run: scripts/sync-ru
 - UI code and view models/stores are `@MainActor`. New projects may already default to MainActor isolation; don't add redundant annotations. <!-- core -->
 - No `DispatchQueue`, `DispatchGroup`, `OperationQueue` or completion handlers in new code except to bridge legacy APIs. Use `async`/`await`, `TaskGroup`, `AsyncStream`. <!-- core -->
 - Mark CPU-heavy async functions `@concurrent` (Swift 6.2+) so they leave the caller's actor. No scattered `Task.detached`. <!-- core -->
-- Never silence a diagnostic just to get past the compiler. Fix the design first. A new `@unchecked Sendable`, `nonisolated(unsafe)`, `@preconcurrency`, `try!`, `as!` or lint suppression goes in only as a last resort, with the user's OK and a comment at that line saying why it is safe, and the report explains each one. `try!` and `as!` in tests and previews need neither. <!-- core -->
 - Handle errors inside unstructured `Task { }` or keep the handle. Swift 6.4 warns about ignored throwing tasks. <!-- core -->
 - Check `Task.isCancelled` / `try Task.checkCancellation()` in long loops; never show `CancellationError` to users. In SwiftUI use `.task` / `.task(id:)`, not `onAppear` plus a manual task. <!-- core -->
 - SwiftData models and `ModelContext` are not `Sendable` and never cross actors; pass `PersistentIdentifier`. <!-- core -->

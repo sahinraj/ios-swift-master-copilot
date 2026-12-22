@@ -21,7 +21,7 @@ task_count="$(find "$ROOT/evals/tasks" -mindepth 1 -maxdepth 1 -type d | wc -l |
 cat >"$TEST_ROOT/bin/claude" <<'STUB'
 #!/usr/bin/env bash
 log="$EVAL_STUB_LOG"
-skill=no; [[ -f .claude/skills/ios-swift-master/SKILL.md ]] && skill=yes
+skill=no; [[ -f .claude/skills/swiftui/SKILL.md && -f .claude/skills/swiftdata/SKILL.md ]] && skill=yes
 printf '%s|skill=%s|%s\n' "$(basename "$PWD")" "$skill" "$(printf '%s ' "$@" | tr '\n' ' ')" >>"$log"
 printf 'Here you go.\n\n```swift\nlet answer = 42\n```\n'
 STUB
@@ -78,8 +78,11 @@ printf '```swift\nlet x = 1\n```\n'
 STUB
 chmod +x "$TEST_ROOT/bin/copilot"
 export EVAL_COPILOT_BIN="$TEST_ROOT/bin/copilot"
-mkdir -p "$HOME/.copilot/skills/ios-swift-master"
+mkdir -p "$HOME/.copilot/skills/swiftdata"
 if "$ROOT/evals/run.sh" cop --agent copilot --without-skill --tasks 01 >/dev/null 2>&1; then fail "a Copilot baseline ran with the skill installed"; fi
+rm -rf "$HOME/.copilot/skills/swiftdata"
+mkdir -p "$HOME/.copilot/skills/ios-swift-master"
+if "$ROOT/evals/run.sh" cop --agent copilot --without-skill --tasks 01 >/dev/null 2>&1; then fail "a Copilot baseline ran with the old single skill installed"; fi
 rm -rf "$HOME/.copilot/skills/ios-swift-master"
 "$ROOT/evals/run.sh" cop --agent copilot --without-skill --tasks 01 >/dev/null || fail "a Copilot baseline failed without the skill installed"
 

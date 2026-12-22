@@ -6,9 +6,9 @@
 [![Release](https://img.shields.io/github/v/release/sahinraj/ios-swift-master-copilot)](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-62e6bd.svg)](LICENSE)
 
-A master skill, custom agent and instruction set that makes GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2 and 27.3). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skill also works in Claude Code.
+Nine focused skills, a custom agent and an instruction set that make GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2 and 27.3). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skills also work in Claude Code.
 
-Version 1.3.4 (December 2026), built against Swift 6.4.2, Xcode 27.2 and Xcode 27.3, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 2.0.0 (December 2026), built against Swift 6.4.2, Xcode 27.2 and Xcode 27.3, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This is an independent community project and is not affiliated with or endorsed by Apple, GitHub, Microsoft, or Anthropic.
 
@@ -39,32 +39,21 @@ ios-swift-master-copilot/
 ├── .claude-plugin/                             Claude Code plugin and marketplace manifests
 ├── CHANGELOG.md                                Release notes
 ├── rules/rules.md                              Source of truth for the non-negotiable rules
-├── scripts/sync-rules.sh                       Copies the rules into the skill, agent and instructions
+├── scripts/sync-rules.sh                       Copies the rules into the skills, agent and instructions
 ├── scripts/lint.sh, scripts/watch.sh           Package lint, and the weekly check for stale proposals and links
-├── skills/ios-swift-master/
-│   ├── SKILL.md                                Entry point: routing table and non-negotiable rules
-│   └── references/                             Loaded on demand, only when a task needs them
-│       ├── swift-language-guide.md             Every chapter of the TSPL Language Guide
-│       ├── swift-language-reference.md         Grammar, attributes, declarations, patterns, availability
-│       ├── swift-whats-new-6x.md               Swift 6.0 to 6.4, 6.5 preview, migration, flags
-│       ├── swift-concurrency.md                Actors, isolation, Sendable, tasks, cancellation, errors table
-│       ├── swiftui-dataflow-architecture.md    @State, @Observable, @Environment, stores
-│       ├── swiftui-views-layout-navigation.md  Layout, lists, navigation, toolbars, animation, previews
-│       ├── swiftui-performance-identity.md     Identity, invalidation, slow views
-│       ├── swiftui-ios26-ios27-new.md          Liquid Glass, 2027 SwiftUI, iPhone Duo (27.1)
-│       ├── swiftdata.md                        Models, queries, migrations, CloudKit, observers
-│       ├── testing.md                          Swift Testing, XCTest interop, UI tests
-│       ├── app-architecture.md                 Layers, SPM modules, DI, errors, logging
-│       ├── platform-integration.md             UIKit interop, background, widgets, App Intents, Foundation Models
-│       ├── accessibility-localization.md       VoiceOver, Dynamic Type, String Catalogs, FormatStyle
-│       ├── networking-security-privacy.md      URLSession, auth, Keychain, ATS, privacy manifests
-│       ├── performance-debugging.md            Crashes, hangs, leaks, Instruments, build times
-│       ├── enterprise-ipad.md                  Offline-first, MDM, audit trails, time zones
-│       ├── storekit.md                         StoreKit 2 purchases, subscriptions, offers, testing
-│       ├── visionos-realitykit.md              Volumes, immersive spaces, RealityKit, ARKit
-│       ├── swift-cxx-interop.md                Swift and C++ interop, bridging annotations
-│       ├── xcode-cloud-ci.md                   Xcode Cloud, ci_scripts, xcodebuild in CI
-│       └── code-review-checklist.md            Severity-based review checklist
+├── rules/workflow.md                           Shared workflow, response style and skill list for every skill
+├── skills/                                     Nine focused skills; each loads only its own references
+│   ├── swift-language/                         Language guide and reference, C++ interop
+│   ├── swift-concurrency/                      Actors, isolation, Sendable, tasks, cancellation
+│   ├── swiftui/                                Data flow, layout, navigation, identity and performance
+│   ├── swiftdata/                              Models, queries, migrations, CloudKit, observers
+│   ├── ios-version-upgrades/                   Swift 6.0 to 6.4, 6.5 preview, Liquid Glass, 2027 SwiftUI, iPhone Duo
+│   ├── ios-app-architecture/                   Modules, DI, networking, security, privacy, enterprise iPad
+│   ├── ios-platform-features/                  UIKit interop, widgets, App Intents, StoreKit 2, visionOS
+│   ├── ios-accessibility-localization/         VoiceOver, Dynamic Type, String Catalogs, FormatStyle
+│   └── ios-testing-debugging/                  Swift Testing, XCTest, Instruments, Xcode Cloud, code review
+│       ├── SKILL.md                            Each skill: routing table, its rules and the shared workflow
+│       └── references/                         Loaded on demand, only when a task needs them (21 files in all)
 ├── evals/                                      Benchmark tasks and scorer (with vs without the skill)
 ├── agents/ios-swift-master.agent.md            "iOS Swift Master" custom agent
 └── instructions/
@@ -76,12 +65,12 @@ ios-swift-master-copilot/
 
 | Piece | When Copilot uses it | Works in |
 |---|---|---|
-| Skill (`SKILL.md` + references) | Loaded automatically when your prompt matches the description, or on demand with `/ios-swift-master` | VS Code, Copilot CLI, cloud agent, code review, Claude Code |
+| Skills (`SKILL.md` + references) | Each loads automatically when your prompt matches its description, or on demand with its name, like `/swiftui` | VS Code, Copilot CLI, cloud agent, code review, Claude Code |
 | Custom agent | When you pick "iOS Swift Master" in the agent dropdown | VS Code, Copilot CLI, Copilot for Xcode |
 | `swift.instructions.md` | Every request that touches a `.swift` file | VS Code, Copilot for Xcode |
 | `copilot-instructions.md` block | Every request in the repo | VS Code, Copilot for Xcode, GitHub.com |
 
-Copilot for Xcode supports custom agents and instruction files but does not document skills support yet. The agent is written to read the skill's reference files directly from `.github/skills/`, which is why a **project install** is the way to use this in Xcode.
+Copilot for Xcode supports custom agents and instruction files but does not document skills support yet. The agent is written to read the skills' reference files directly from `.github/skills/`, which is why a **project install** is the way to use this in Xcode.
 
 ## Requirements
 
@@ -103,7 +92,7 @@ cd ios-swift-master-copilot
 ./install.sh verify
 ```
 
-`verify` should report the package as valid with 21 reference files. You can also download the zip from the [latest release](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest), unzip it in the same place and run the same command.
+`verify` should report the package as valid with 9 skills and 21 reference files. You can also download the zip from the [latest release](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest), unzip it in the same place and run the same command.
 
 ## Step 2A: Personal install (VS Code and Copilot CLI, all projects)
 
@@ -112,11 +101,11 @@ cd ios-swift-master-copilot
 ```
 
 This creates:
-- `~/.copilot/skills/ios-swift-master` (symlink)
+- `~/.copilot/skills/<skill>` for each of the nine skills (symlinks)
 - `~/.copilot/agents/ios-swift-master.agent.md` (symlink)
 
 Options:
-- `--claude` also links into `~/.claude/skills` and `~/.claude/agents` so Claude Code picks up the same skill.
+- `--claude` also links into `~/.claude/skills` and `~/.claude/agents` so Claude Code picks up the same skills.
 - `--copy` copies instead of symlinking, if a tool will not follow symlinks.
 - `--force` replaces an existing folder you created yourself (the old one is backed up with a timestamp).
 
@@ -125,7 +114,7 @@ Because it's a symlink, editing files in `~/Developer/ios-swift-master-copilot` 
 ### Verify in VS Code
 1. Restart VS Code.
 2. Open the Chat view and switch to Agent mode.
-3. Type `/skills` and confirm `ios-swift-master` is listed.
+3. Type `/skills` and confirm the nine skills are listed, from `swift-language` to `ios-testing-debugging`.
 4. Type `/agents` (or open the agent dropdown) and confirm "iOS Swift Master" is listed.
 5. If something is missing, right-click in the Chat view, select **Diagnostics**, and look for load errors.
 
@@ -133,7 +122,7 @@ Because it's a symlink, editing files in `~/Developer/ios-swift-master-copilot` 
 ```text
 copilot
 /skills reload
-/skills info ios-swift-master
+/skills info swiftui
 /agent
 ```
 
@@ -144,7 +133,7 @@ copilot
 ```
 
 This copies into the repo:
-- `.github/skills/ios-swift-master/`
+- `.github/skills/<skill>/` for each of the nine skills
 - `.github/agents/ios-swift-master.agent.md`
 - `.github/instructions/swift.instructions.md`
 - `.github/copilot-instructions.md` (a marked block is appended; your existing content is preserved)
@@ -165,7 +154,7 @@ cd ~/path/to/YourApp
 git add .github
 git commit -m "Add iOS Swift Master Copilot skill, agent and instructions"
 ```
-Teammates get the agent in VS Code and Xcode, and Copilot cloud agent and Copilot code review pick up the skill from `.github/skills`.
+Teammates get the agent in VS Code and Xcode, and Copilot cloud agent and Copilot code review pick up the skills from `.github/skills`.
 
 ## Step 2C: Claude Code
 
@@ -182,18 +171,18 @@ The same marketplace also lists the [iOS Agent Playbook](https://github.com/sahi
 /plugin install ios-playbook@ios-swift-master
 ```
 
-To share the skill with everyone who opens a repo in Claude Code, add `--claude` to the project install. It also copies the skill into `.claude/skills/ios-swift-master/`, ready to commit:
+To share the skills with everyone who opens a repo in Claude Code, add `--claude` to the project install. It also copies them into `.claude/skills/`, ready to commit:
 
 ```bash
 ./install.sh project ~/path/to/YourApp --claude
 ```
 
-Use one or the other, not both, so Claude Code doesn't load two copies of the skill. The Copilot custom agent isn't part of the plugin; in Claude Code the skill loads on its own when a prompt matches.
+Use one or the other, not both, so Claude Code doesn't load two copies of the skills. The Copilot custom agent isn't part of the plugin; in Claude Code each skill loads on its own when a prompt matches.
 
 ## Step 3: Try it
 
 Good first prompts:
-- `/ios-swift-master review ScheduleView.swift for performance and identity problems`
+- `/swiftui review ScheduleView.swift for performance and identity problems`
 - `Migrate this target to Swift 6 language mode with MainActor default isolation. Plan first.`
 - `Add drag to reorder to this LazyVGrid on iOS 27 with a fallback for iOS 18.`
 - `Write Swift Testing tests for FuelCalculator including parameterized edge cases.`
@@ -203,7 +192,7 @@ Good first prompts:
 
 ## Optional: add Apple's official Xcode 27 skills
 
-Xcode 27 ships two Apple skills (SwiftUI Specialist and What's New in SwiftUI). They complement this skill well.
+Xcode 27 ships two Apple skills (SwiftUI Specialist and What's New in SwiftUI). They complement these skills well.
 
 ```bash
 xcrun agent skills export --help      # see the available options first
@@ -246,23 +235,24 @@ Only files created by this installer are removed. Your own content in `copilot-i
 
 ## Customizing
 
-- **Tighten the triggers**: edit `description` in `SKILL.md` (max 1024 characters). The skill loads based on this text.
+- **Tighten the triggers**: edit `description` in a skill's `SKILL.md` (max 1024 characters). Each skill loads based on this text.
 - **Hide from the slash menu** but keep auto-loading: add `user-invocable: false` to the `SKILL.md` frontmatter.
 - **Manual only**: add `disable-model-invocation: true`.
 - **Restrict agent tools**: add a `tools:` list to the agent frontmatter (for example a read-only review agent). Leaving it out gives the agent all available tools.
 - **Pin a model**: add `model: ['<model name from your picker>']` to the agent frontmatter. An array tries each model in order.
-- **Team-specific rules**: add a new file under `references/` and a row in the `SKILL.md` routing table.
+- **Team-specific rules**: add a new file under the matching skill's `references/` and a row in its `SKILL.md` routing table.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Skill not listed in VS Code | Folder name and `name:` must both be `ios-swift-master`, lowercase with hyphens. Run `./install.sh verify`. Check Chat Diagnostics. |
-| Skill listed but never used | Invoke with `/ios-swift-master`, or mention Swift, SwiftUI or SwiftData explicitly. Make sure you are in Agent mode. |
+| Skill not listed in VS Code | Each folder name must match the `name:` in its `SKILL.md`, lowercase with hyphens. Run `./install.sh verify`. Check Chat Diagnostics. |
+| Skill listed but never used | Invoke it by name, like `/swiftui`, or mention Swift, SwiftUI or SwiftData explicitly. Make sure you are in Agent mode. |
 | Agent missing in Xcode | Update Copilot for Xcode, confirm `.github/agents/` exists in the opened folder, open the agent file once in Xcode. |
 | Xcode agent ignores references | The workspace root must be the repo root that contains `.github/`. Grant Copilot for Xcode folder access. |
 | Symlinked skill not found | Use `./install.sh personal --copy`. |
 | "already exists and was not installed by this script" | Re-run with `--force`; your folder is backed up. |
+| Old `ios-swift-master` skill still listed after upgrading to 2.0.0 | Run the install again; it removes the old single skill if it put it there. `./install.sh verify` warns if one is left. |
 | VS Code Agent Host sessions do not see user agents | Agent Host reads `~/.copilot/agents` and `~/.copilot/skills`, which is exactly where this installer puts them. Restart the session. |
 
 ## Sources

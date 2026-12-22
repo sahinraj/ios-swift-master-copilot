@@ -1,8 +1,8 @@
 {
   "name": "ios-swift-master",
   "displayName": "iOS Swift Master",
-  "version": "1.3.4",
-  "description": "Swift 6.4, SwiftUI and SwiftData skill for the iOS 27 and Xcode 27 SDKs. Writes, reviews, migrates, tests and debugs Swift code, then builds and tests before handing back.",
+  "version": "2.0.0",
+  "description": "Nine focused Swift 6.4, SwiftUI and SwiftData skills for the iOS 27 and Xcode 27 SDKs. Writes, reviews, migrates, tests and debugs Swift code, then builds and tests before handing back.",
   "author": {
     "name": "Sahin Nisar Raj",
     "url": "https://github.com/sahinraj"
