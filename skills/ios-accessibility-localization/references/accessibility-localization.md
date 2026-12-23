@@ -45,7 +45,7 @@ HStack {
 - Traits: `.isHeader` for section titles, `.isButton`, `.isSelected`, `.updatesFrequently`.
 - Custom actions: `.accessibilityAction(named:)`; swipe actions and context menus are exposed automatically.
 - Adjustable controls: `.accessibilityAdjustableAction { direction in }`.
-- Rotors: `.accessibilityRotor("Alerts") { ForEach(alerts) { AccessibilityRotorEntry($0.title, id: $0.id) } }`.
+- Rotors: `.accessibilityRotor("Alerts") { ForEach(alerts) { alert in AccessibilityRotorEntry(alert.title, id: alert.id) } }`.
 - Sort order: `.accessibilitySortPriority`.
 - Announcements: `AccessibilityNotification.Announcement("Sync complete").post()`.
 - Charts: `accessibilityLabel`/`accessibilityValue` per mark and `AXChartDescriptor` for audio graphs.

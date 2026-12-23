@@ -85,6 +85,15 @@ for f in sorted(p for p in out.rglob("*") if p.is_file()):
         fail(f"{rel}: starts with #!")
     if re.search(r"\b(curl|wget)\b|\|\s*(ba|z)?sh\b", text):
         fail(f"{rel}: has a download-and-run command")
+    if f.suffix == ".md":
+        # Claude Code fills $ARGUMENTS and $0, $1 ... into commands, so the
+        # directory reads a file with them outside a code block as a command.
+        fenced = False
+        for n, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+            elif not fenced and re.search(r"\$ARGUMENTS|\$\d+\.\w", line):
+                fail(f"{rel}:{n}: argument placeholder outside a code block; name the closure parameter instead")
     if f.suffix == ".md" and text.startswith("---\n"):
         front = text.split("\n---\n", 1)[0]
         keys = {l.split(":", 1)[0] for l in front.splitlines()[1:] if re.match(r"^[A-Za-z-]+:", l)}
