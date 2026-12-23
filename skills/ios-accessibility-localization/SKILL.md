@@ -13,7 +13,8 @@ Read only the file the task needs; each is self-contained.
 
 | Task involves | Read |
 |---|---|
-| VoiceOver, Dynamic Type, reduce motion, String Catalogs, formatting | [references/accessibility-localization.md](references/accessibility-localization.md) |
+| VoiceOver, traits, actions, rotors, Dynamic Type, contrast, reduce motion, input methods, accessibility audits | [references/accessibility.md](references/accessibility.md) |
+| String Catalogs, plurals, FormatStyle for numbers, dates and measurements, right-to-left, pseudolocalization | [references/localization.md](references/localization.md) |
 
 <!-- rules: SwiftUI | Accessibility, localization and security -->
 <!-- BEGIN GENERATED: edit rules/rules.md or rules/workflow.md, then run scripts/sync-rules.sh -->
