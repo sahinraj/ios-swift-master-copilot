@@ -50,6 +50,9 @@ for f in (out / "skills").rglob("*.md"):
 # folders load. This copy has no agents/ folder.
 meta = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
 meta.pop("agents", None)
+# Directory links, taken from the main manifest so there is one place to edit.
+meta["supportUrl"] = meta["repository"].rstrip("/") + "/issues"
+meta["documentationUrl"] = meta["homepage"]
 (out / ".claude-plugin").mkdir(parents=True)
 (out / ".claude-plugin" / "plugin.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 shutil.copy(root / ".claude-plugin" / "icon.png", out / ".claude-plugin" / "icon.png")
