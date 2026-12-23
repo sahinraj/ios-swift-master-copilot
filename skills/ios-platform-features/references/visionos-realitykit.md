@@ -1,6 +1,6 @@
 # visionOS, RealityKit and spatial SwiftUI
 
-Windows, volumes and immersive spaces on Apple Vision Pro, and RealityKit content inside SwiftUI. For plain SwiftUI layout, see swiftui-views-layout-navigation.md; for Liquid Glass, swiftui-ios26-ios27-new.md.
+Windows, volumes and immersive spaces on Apple Vision Pro, and RealityKit content inside SwiftUI. For plain SwiftUI layout, see the swiftui skill; for Liquid Glass, the ios-version-upgrades skill.
 
 ## Contents
 1. Scene types and when to use them
@@ -31,20 +31,26 @@ Windows, volumes and immersive spaces on Apple Vision Pro, and RealityKit conten
 struct LaunchView: View {
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
-    @State private var isOpen = false
+    @State private var isOpen = false        // what the toggle asks for
+    @State private var isShowing = false     // what is actually open
+    @State private var isBusy = false        // an open or dismiss is in progress
 
     var body: some View {
         Toggle("Show globe", isOn: $isOpen)
+            .disabled(isBusy)                    // one change at a time, so a slow open can't outlast the toggle
             .onChange(of: isOpen) { _, open in
+                guard open != isShowing else { return }
+                isBusy = true
                 Task {
+                    defer { isBusy = false }
                     if open {
                         switch await openImmersiveSpace(id: "Globe") {
-                        case .opened: break
-                        case .userCancelled, .error: isOpen = false
-                        @unknown default: isOpen = false
+                        case .opened: isShowing = true
+                        default: isOpen = false      // back to off; the guard skips the dismiss
                         }
                     } else {
                         await dismissImmersiveSpace()
+                        isShowing = false
                     }
                 }
             }

@@ -20,7 +20,7 @@ Mirrors the chapter order of *The Swift Programming Language* Language Guide. Ea
 15. Deinitialization
 16. Optional Chaining
 17. Error Handling
-18. Concurrency (summary, full detail in swift-concurrency.md)
+18. Concurrency (summary, full detail in the swift-concurrency skill)
 19. Macros
 20. Type Casting
 21. Nested Types
@@ -176,7 +176,7 @@ enum LoadState<Value> {
 - Classes: designated inits (`init`) must call a superclass designated init; convenience inits (`convenience init`) must call `self.init`.
 - `required init` forces subclasses to implement it.
 - Failable `init?` and throwing `init() throws`. Prefer throwing for rich errors.
-- Default property values reduce init boilerplate, but for SwiftUI `@State` in the 2027 SDK do not both default a `@State` property and assign it in `init` (see swiftui-ios26-ios27-new.md).
+- Default property values reduce init boilerplate, but for SwiftUI `@State` in the 2027 SDK do not both default a `@State` property and assign it in `init` (see the ios-version-upgrades skill).
 - Closures to set defaults: `let formatter: DateFormatter = { ... }()`.
 
 ## 15. Deinitialization
@@ -204,7 +204,7 @@ enum LoadState<Value> {
 - `actor` protects mutable state; `@MainActor` global actor for UI.
 - `Sendable` marks types safe to share across isolation domains.
 - Swift 6.2 approachable concurrency: optional default MainActor isolation per module, `nonisolated(nonsending)` default for async functions under the upcoming feature, `@concurrent` to run off-actor.
-- Full rules: swift-concurrency.md.
+- Full rules: the swift-concurrency skill.
 
 ## 19. Macros
 - Freestanding macros use `#`: `#Preview`, `#Predicate`, `#expect`, `#URL` style validators, `#warning`, `#error`.
@@ -254,7 +254,7 @@ enum LoadState<Value> {
 ## 25. Opaque and Boxed Protocol Types
 - `some P` (opaque): one concrete type chosen by the implementation, fully optimized, preserves type identity. Use for return types and parameters by default.
 - `any P` (existential box): dynamic type, dynamic dispatch, allocation cost. Use for heterogeneous collections or stored properties that must vary at runtime.
-- Swift 6 requires explicit `any` for existentials.
+- Write `any` explicitly for existentials. The compiler only requires it when the `ExistentialAny` upcoming feature is on; Swift 6 language mode alone doesn't.
 - Swift 6.4 lets you drop parentheses in some existential type positions, e.g. `any P?` instead of `(any P)?` where unambiguous.
 - Unboxing: pass `any P` to a function taking `some P` to open the existential implicitly.
 

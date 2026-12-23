@@ -117,7 +117,7 @@ import FoundationModels
 @Generable
 struct BriefingSummary {
     @Guide(description: "One sentence overview") var headline: String
-    @Guide(description: "Up to three key risks", .count(3)) var risks: [String]
+    @Guide(description: "Up to three key risks", .maximumCount(3)) var risks: [String]
 }
 
 func summarize(_ notes: String) async throws -> BriefingSummary {
@@ -148,7 +148,7 @@ func summarize(_ notes: String) async throws -> BriefingSummary {
 - `DocumentGroup` document apps; the 2027 Document API (`ReadableDocument`/`WritableDocument`) for new doc apps targeting 27.
 - `ShareLink(item:)` with `Transferable` types.
 - `FileManager` app container locations: Documents (user-visible if enabled), Application Support (app data), Caches (purgeable), tmp.
-- Data protection classes on files (see networking-security-privacy.md).
+- Data protection classes on files (see the ios-app-architecture skill).
 - `QuickLook` previews via `.quickLookPreview($url)`.
 
 ## 10. StoreKit, TipKit, other frameworks

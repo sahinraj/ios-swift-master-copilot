@@ -27,7 +27,7 @@ set -euo pipefail
 EVALS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$EVALS_DIR/.." && pwd)"
 TASKS_DIR="$EVALS_DIR/tasks"
-SKILL_DIR="$ROOT/skills/ios-swift-master"
+SKILLS_DIR="$ROOT/skills"
 RESULTS_DIR="${EVAL_RESULTS_DIR:-$EVALS_DIR/results}"
 CLAUDE_BIN="${EVAL_CLAUDE_BIN:-claude}"
 COPILOT_BIN="${EVAL_COPILOT_BIN:-copilot}"
@@ -69,8 +69,13 @@ if [[ "$agent" == "claude" ]]; then
 fi
 if [[ "$agent" == "copilot" ]]; then
   command -v "$COPILOT_BIN" >/dev/null || die "Copilot CLI is not installed ($COPILOT_BIN not found)"
-  if [[ "$condition" == "without" && -e "$COPILOT_SKILLS_HOME/ios-swift-master" && "${EVAL_ALLOW_PERSONAL:-}" != "1" ]]; then
-    die "the skill is installed in $COPILOT_SKILLS_HOME, so a baseline run would still see it. Run ./install.sh uninstall-personal first (or set EVAL_ALLOW_PERSONAL=1)."
+  installed=""
+  for d in "$SKILLS_DIR"/*/ ios-swift-master; do
+    s="$(basename "$d")"
+    [[ -e "$COPILOT_SKILLS_HOME/$s" ]] && { installed="$s"; break; }
+  done
+  if [[ "$condition" == "without" && -n "$installed" && "${EVAL_ALLOW_PERSONAL:-}" != "1" ]]; then
+    die "the $installed skill is installed in $COPILOT_SKILLS_HOME, so a baseline run would still see it. Run ./install.sh uninstall-personal first (or set EVAL_ALLOW_PERSONAL=1)."
   fi
 fi
 
@@ -133,8 +138,10 @@ for task_dir in "$TASKS_DIR"/*/; do
   mkdir -p "$workdir"
   if [[ "$condition" == "with" ]]; then
     mkdir -p "$workdir/.claude/skills" "$workdir/.github/skills"
-    cp -R "$SKILL_DIR" "$workdir/.claude/skills/ios-swift-master"
-    cp -R "$SKILL_DIR" "$workdir/.github/skills/ios-swift-master"
+    for d in "$SKILLS_DIR"/*/; do
+      cp -R "${d%/}" "$workdir/.claude/skills/"
+      cp -R "${d%/}" "$workdir/.github/skills/"
+    done
   fi
   printf '%s ... ' "$id"
   tmp="$work_root/$id.answer"

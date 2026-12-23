@@ -16,8 +16,16 @@ command -v jq >/dev/null || fail "jq is required"
 jq -e . "$PLUGIN" >/dev/null || fail "plugin.json is not valid JSON"
 jq -e . "$MARKET" >/dev/null || fail "marketplace.json is not valid JSON"
 
-skill_name="$(awk -F': *' '/^name:/{print $2; exit}' "$ROOT/skills/ios-swift-master/SKILL.md" | tr -d "\"'")"
-[[ "$(jq -r .name "$PLUGIN")" == "$skill_name" ]] || fail "plugin.json name does not match the skill name"
+[[ "$(jq -r .name "$PLUGIN")" == "ios-swift-master" ]] || fail "plugin.json name must stay ios-swift-master so existing installs update"
+# Claude Code finds skills in skills/<name>/SKILL.md; each folder must match its name.
+skills=0
+for f in "$ROOT"/skills/*/SKILL.md; do
+  skills=$((skills + 1))
+  folder="$(basename "$(dirname "$f")")"
+  [[ "$(awk -F': *' '/^name:/{print $2; exit}' "$f" | tr -d "\"'")" == "$folder" ]] || fail "skills/$folder/SKILL.md name does not match its folder"
+done
+[[ "$skills" -gt 1 ]] || fail "expected several skills, found $skills"
+[[ ! -e "$ROOT/skills/ios-swift-master" ]] || fail "the old single skill folder is still in the package"
 
 installer_version="$(awk -F'"' '/^VERSION=/{print $2; exit}' "$ROOT/install.sh" | awk '{print $1}')"
 [[ "$(jq -r .version "$PLUGIN")" == "$installer_version" ]] || fail "plugin.json version $(jq -r .version "$PLUGIN") does not match install.sh $installer_version"

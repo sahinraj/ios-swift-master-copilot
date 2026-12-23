@@ -33,22 +33,34 @@ lint "$clean" || { cat "$WORK/out.log" >&2; fail "lint failed on a clean copy"; 
 
 d="$(fresh_copy long-description)"
 long="$(printf 'x%.0s' {1..1030})"
-sed -i.bak "s/^description: .*/description: '$long'/" "$d/skills/ios-swift-master/SKILL.md"
+sed -i.bak "s/^description: .*/description: '$long'/" "$d/skills/swiftui/SKILL.md"
 expect_fail "$d" "the limit is 1024"
 
 d="$(fresh_copy bad-name)"
-sed -i.bak 's/^name: ios-swift-master$/name: swift-master/' "$d/skills/ios-swift-master/SKILL.md"
+sed -i.bak 's/^name: swiftdata$/name: swift-data/' "$d/skills/swiftdata/SKILL.md"
 expect_fail "$d" "does not match its folder"
 
 d="$(fresh_copy unrouted)"
-printf '# Extra\n' >"$d/skills/ios-swift-master/references/extra-topic.md"
-expect_fail "$d" "references/extra-topic.md is not in the SKILL.md routing table"
-grep -qF "references/extra-topic.md is not in the agent's knowledge table" "$WORK/out.log" || fail "missing agent routing error"
+printf '# Extra\n' >"$d/skills/swiftui/references/extra-topic.md"
+expect_fail "$d" "skills/swiftui/references/extra-topic.md is not in its SKILL.md routing table"
 
 d="$(fresh_copy missing-ref)"
-rm "$d/skills/ios-swift-master/references/storekit.md"
-expect_fail "$d" "SKILL.md routes to missing references/storekit.md"
-grep -qF "the agent routes to missing references/storekit.md" "$WORK/out.log" || fail "missing agent route error"
+rm "$d/skills/ios-platform-features/references/storekit.md"
+expect_fail "$d" "skills/ios-platform-features/SKILL.md routes to missing references/storekit.md"
+
+d="$(fresh_copy unlisted-skill)"
+mkdir -p "$d/skills/swift-extra/references"
+printf -- "---\nname: swift-extra\ndescription: 'Extra.'\n---\n# Extra\n" >"$d/skills/swift-extra/SKILL.md"
+expect_fail "$d" "skill swift-extra is not in the agent's skills table"
+grep -qF "skill swift-extra is not in the list of skills in rules/workflow.md" "$WORK/out.log" || fail "missing shared list error"
+
+d="$(fresh_copy agent-lists-missing)"
+rm -rf "$d/skills/swiftdata"
+expect_fail "$d" "the agent lists a skill that doesn't exist: swiftdata"
+
+d="$(fresh_copy no-skill-md)"
+mkdir -p "$d/skills/empty-skill"
+expect_fail "$d" "skills/empty-skill has no SKILL.md"
 
 d="$(fresh_copy broken-link)"
 printf '\nSee [the guide](docs/missing-guide.md).\n' >>"$d/README.md"

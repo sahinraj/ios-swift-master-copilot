@@ -55,7 +55,7 @@ struct FuelCalculatorTests {
 - `#expect(condition)` records a failure and continues. `#require` throws and stops the test; also unwraps optionals.
 - `#expect(throws: SomeError.self)`, `#expect(throws: specificValue)`, `#expect(throws: Never.self)`. Newer toolchains return the thrown error from `#expect(throws:)` for further checks.
 - Suites are types (structs preferred). `init` is setup; `deinit` (classes/actors) is teardown.
-- Tests run in parallel by default. Avoid shared mutable state; use `.serialized` when order or exclusivity matters.
+- Tests run in parallel by default. Avoid shared mutable state; use `.serialized` when tests must not run at the same time. It runs them one at a time but doesn't promise an order, so don't let one test depend on another.
 - `Issue.record("message")` for custom failures.
 - `withKnownIssue { }` for known bugs without failing CI.
 - `confirmation("callback fires", expectedCount: 1) { confirm in ... }` for event-based code.
@@ -88,13 +88,14 @@ func airportNames(icao: String, name: String) { }
 - `.serialized` on suites.
 - Custom scoping traits (`TestTrait` + `TestScoping`, Swift 6.1) for shared setup like task-local dependencies:
 ```swift
+// AppClock is your own type with `@TaskLocal static var current`. Don't name it Clock: that's a standard library protocol.
 struct MockClockTrait: TestTrait, TestScoping {
     func provideScope(for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void) async throws {
-        try await Clock.$current.withValue(.fixed) { try await function() }
+        try await AppClock.$current.withValue(.fixed) { try await function() }
     }
 }
 ```
-- Swift 6.5 toolchains (not in Xcode 27.2 or 27.3): the built-in `.taskLocal(Clock.$current, withValue: .fixed)` trait replaces simple scoping traits like the one above (ST-0026), and `swift test --filter tag:networking` / `--skip tag:uiTest` select tests by tag (ST-0025).
+- Swift 6.5 toolchains (not in Xcode 27.2 or 27.3): the built-in `.taskLocal(AppClock.$current, withValue: .fixed)` trait replaces simple scoping traits like the one above (ST-0026), and `swift test --filter tag:networking` / `--skip tag:uiTest` select tests by tag (ST-0025).
 
 ## 5. Async and concurrency testing
 - Test functions can be `async throws`. Mark suites or tests `@MainActor` when testing MainActor stores.
@@ -217,7 +218,7 @@ struct FoldUITests {
 ```
 - Setting `angle` can switch the app between displays, and the angle alone does not tell you which layout the app shows. Assert on your own UI.
 - On a physical iPhone Duo, opening the hinge from closed in a test is not supported and fails the test. Cover closed-to-open flows on the simulator.
-- Tests may set the hinge angle; app code still lays out from `ArrangementView` and reserved regions, never from the angle (see swiftui-ios26-ios27-new.md Part C).
+- Tests may set the hinge angle; app code still lays out from `ArrangementView` and reserved regions, never from the angle (see Part C of the iOS 26 and 27 reference in the ios-version-upgrades skill).
 
 ## 12. Snapshot and performance
 - Performance: `measure(metrics: [XCTClockMetric(), XCTMemoryMetric()]) { }` in XCTest; set baselines per device.

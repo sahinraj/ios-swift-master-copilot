@@ -9,7 +9,7 @@
     {
       "name": "ios-swift-master",
       "source": "./",
-      "description": "Swift 6.4, SwiftUI and SwiftData knowledge for the iOS 27 and Xcode 27 SDKs.",
+      "description": "Nine focused Swift 6.4, SwiftUI and SwiftData skills for the iOS 27 and Xcode 27 SDKs.",
       "category": "development",
       "tags": ["ios", "swift", "swiftui", "swiftdata", "xcode"]
     },

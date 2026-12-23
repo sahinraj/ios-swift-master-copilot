@@ -46,7 +46,7 @@
 - Grids: `Grid { GridRow { } }` for static aligned tables; `LazyVGrid(columns: [GridItem(.adaptive(minimum: 160))])` for large collections.
 - `Group`, `Section`, `ControlGroup`, `DisclosureGroup`, `GroupBox`, `LabeledContent`.
 - `ContentUnavailableView("No Results", systemImage: "magnifyingglass", description: Text("..."))`, `.search` variant.
-- 2027 SDK: any container can support drag-to-reorder with `.reorderable()` and `.reorderContainer(for:)` (see swiftui-ios26-ios27-new.md).
+- 2027 SDK: any container can support drag-to-reorder with `.reorderable()` and `.reorderContainer(for:)` (see the ios-version-upgrades skill).
 
 ## 4. Lists, forms, tables
 ```swift
@@ -54,8 +54,9 @@ List(selection: $selection) {
     Section("Upcoming") {
         ForEach(trips) { trip in
             TripRow(title: trip.title, departure: trip.departure)
-                .swipeActions(edge: .trailing) {
-                    Button("Delete", role: .destructive) { store.delete(trip.id) }
+                .swipeActions(edge: .leading) {   // a custom trailing swipe would replace the one .onDelete adds
+                    Button("Archive", systemImage: "archivebox") { store.archive(trip.id) }
+                        .tint(.indigo)
                 }
         }
         .onDelete { store.delete(at: $0) }
@@ -220,7 +221,7 @@ TextField("Callsign", text: $callsign).focused($focus, equals: .callsign)
 ## 14. Adaptivity
 - Use `horizontalSizeClass` and container size, not `UIDevice.current.userInterfaceIdiom`, to choose layouts.
 - iPhone apps become resizable on iOS 27 (iPhone Mirroring, iPhone apps on iPad). Test with resize handles in Xcode 27 Live Previews.
-- iPhone Duo (iOS 27.1): the display can fold. Use `ArrangementView` for two related panes and `GeometryProxy.reservedRegions(kind: .division)` / `.occlusion` for custom layouts; see swiftui-ios26-ios27-new.md Part C.
+- iPhone Duo (iOS 27.1): the display can fold. Use `ArrangementView` for two related panes and `GeometryProxy.reservedRegions(kind: .division)` / `.occlusion` for custom layouts; see Part C of the iOS 26 and 27 reference in the ios-version-upgrades skill.
 - iPadOS windowing: support any size, multiple windows (`WindowGroup(for: Trip.ID.self)` + `openWindow(value:)`), `.windowResizability`, pointer hover (`.hoverEffect`, `onContinuousHover`), keyboard shortcuts, menu bar commands (`.commands { CommandMenu("Flight") { } }`).
 - In the 2027 SDK iPad/Mac menu bars show a minimal set of icons by default; opt specific items into icons with `.labelStyle(.titleAndIcon)`.
 - macOS: `Settings` scene, `MenuBarExtra`, `.windowStyle`, `.windowToolbarStyle`, `openSettings`, Table-first UIs.

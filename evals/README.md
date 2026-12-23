@@ -21,7 +21,7 @@ evals/run.sh with-skill --agent copilot --with-skill    --model <model>
 evals/score.sh evals/results/baseline evals/results/with-skill
 ```
 
-Use `--agent claude` for Claude Code. For `--with-skill`, each folder gets a copy of the skill as a project skill. For `--without-skill` the folder is empty, Claude Code runs with skills turned off, and a Copilot run stops if the skill is still installed in `~/.copilot/skills` (run `./install.sh uninstall-personal` first). Saved answers are skipped, so if a task fails, run the same command again. `--tasks 13,17` runs a few tasks, `--redo` runs them again, and `--cmd '<command>'` works with any other agent: it gets the prompt on stdin and prints the answer.
+Use `--agent claude` for Claude Code. For `--with-skill`, each folder gets a copy of all nine skills as project skills. For `--without-skill` the folder is empty, Claude Code runs with skills turned off, and a Copilot run stops if the skill is still installed in `~/.copilot/skills` (run `./install.sh uninstall-personal` first). Saved answers are skipped, so if a task fails, run the same command again. `--tasks 13,17` runs a few tasks, `--redo` runs them again, and `--cmd '<command>'` works with any other agent: it gets the prompt on stdin and prints the answer.
 
 Use the same model for both runs and note which one, so the comparison is fair.
 
