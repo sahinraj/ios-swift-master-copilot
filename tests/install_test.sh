@@ -35,7 +35,7 @@ assert_no_skills() { local s; for s in "${SKILLS[@]}"; do assert_absent "$1/$s";
 assert_playbook() { assert_file "$1/ios-playbook/SKILL.md"; assert_file "$1/ios-playbook/scripts/diff-audit.sh"; [[ -z "${2:-}" ]] || assert_file "$2/ios-playbook.agent.md"; }
 assert_no_playbook() { assert_absent "$1/ios-playbook"; [[ -z "${2:-}" ]] || assert_absent "$2/ios-playbook.agent.md"; }
 
-grep -q "9 skills, 21 reference files" <<<"$("$ROOT/install.sh" verify)" || fail "verify did not report 9 skills and 21 references"
+grep -q "9 skills, 22 reference files" <<<"$("$ROOT/install.sh" verify)" || fail "verify did not report 9 skills and 22 references"
 
 project="$TEST_ROOT/sample-project"
 mkdir -p "$project/.github"
