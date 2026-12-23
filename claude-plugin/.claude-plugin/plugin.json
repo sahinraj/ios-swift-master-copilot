@@ -18,5 +18,7 @@
     "xcode",
     "swift-testing",
     "agent-skills"
-  ]
+  ],
+  "supportUrl": "https://github.com/sahinraj/ios-swift-master-copilot/issues",
+  "documentationUrl": "https://sahinraj.github.io/ios-swift-master-copilot/"
 }
