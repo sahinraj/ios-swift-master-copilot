@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 (December 2026)
+
+The Copilot install now includes the iOS Agent Playbook, so this package matches the iOS Swift Master plugin in awesome-copilot: nine Swift skills and the Playbook skill, with the iOS Swift Master and iOS Playbook agents.
+
+### Added
+- **iOS Agent Playbook 1.1.2.** `playbook/` holds the `ios-playbook` skill and the `ios-playbook.agent.md` agent from [sahinraj/ios-agent-playbook](https://github.com/sahinraj/ios-agent-playbook), with all three rounds of awesome-copilot review fixes. Its note on domain skills names the nine skills in this package. `scripts/sync-playbook.sh` copies a newer release in.
+- **Installer.** Personal and project installs add the Playbook skill and agent next to the nine skills, and `--claude` adds the skill to `.claude/skills` too. `--no-playbook` leaves it out. A Playbook you installed yourself, or with its own installer, is kept on install and uninstall. `verify` shows the Playbook's version and where it is installed.
+- **Checks.** The lint checks the copied Playbook, and new tests cover the sync script and the Playbook install, uninstall and opt-out.
+
+### Unchanged
+- **Claude Code plugin.** The `ios-swift-master` plugin still holds the nine Swift skills. Install the Playbook in Claude Code with `/plugin install ios-playbook@ios-swift-master`, as before.
+
 ## 2.0.0 (December 2026)
 
 The single `ios-swift-master` skill is now nine focused skills, so an agent loads only the area a task touches instead of routing through 21 references. This follows the maintainer review of the awesome-copilot submission.

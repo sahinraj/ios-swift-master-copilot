@@ -31,6 +31,10 @@ for d in "$ROOT"/skills/*/; do SKILLS+=("$(basename "$d")"); done
 assert_skills() { local s; for s in "${SKILLS[@]}"; do assert_file "$1/$s/SKILL.md"; done; }
 assert_no_skills() { local s; for s in "${SKILLS[@]}"; do assert_absent "$1/$s"; done; }
 
+# assert_playbook <skills-dir> <agents-dir>; assert_no_playbook: the same, absent.
+assert_playbook() { assert_file "$1/ios-playbook/SKILL.md"; assert_file "$1/ios-playbook/scripts/diff-audit.sh"; [[ -z "${2:-}" ]] || assert_file "$2/ios-playbook.agent.md"; }
+assert_no_playbook() { assert_absent "$1/ios-playbook"; [[ -z "${2:-}" ]] || assert_absent "$2/ios-playbook.agent.md"; }
+
 grep -q "9 skills, 21 reference files" <<<"$("$ROOT/install.sh" verify)" || fail "verify did not report 9 skills and 21 references"
 
 project="$TEST_ROOT/sample-project"
@@ -44,6 +48,8 @@ assert_skills "$project/.github/skills"
 assert_file "$project/.github/skills/swiftui/references/swiftui-performance-identity.md"
 assert_file "$project/.github/agents/ios-swift-master.agent.md"
 assert_file "$project/.github/instructions/swift.instructions.md"
+assert_playbook "$project/.github/skills" "$project/.github/agents"
+[[ -x "$project/.github/skills/ios-playbook/scripts/project-facts.sh" ]] || fail "Playbook scripts lost their execute bit"
 
 block_count="$(grep -c '<!-- ios-swift-master:start -->' "$project/.github/copilot-instructions.md")"
 [[ "$block_count" == 1 ]] || fail "managed block should occur once, found $block_count"
@@ -52,6 +58,7 @@ grep -q '# Existing project guidance' "$project/.github/copilot-instructions.md"
 "$ROOT/install.sh" uninstall-project "$project" >/dev/null
 assert_no_skills "$project/.github/skills"
 assert_absent "$project/.github/agents/ios-swift-master.agent.md"
+assert_no_playbook "$project/.github/skills" "$project/.github/agents"
 assert_absent "$project/.github/instructions/swift.instructions.md"
 grep -q '# Existing project guidance' "$project/.github/copilot-instructions.md" || fail "uninstall removed existing project guidance"
 assert_absent "$project/.claude"
@@ -95,6 +102,38 @@ if "$ROOT/install.sh" project "$unmanaged" --claude >/dev/null 2>&1; then
 fi
 assert_file "$unmanaged/.claude/skills/swiftui/notes.txt"
 
+# The Playbook: --claude copies the skill, --no-playbook leaves it out,
+# and a Playbook the user installed another way is kept on install and uninstall.
+"$ROOT/install.sh" project "$claude_project" --claude >/dev/null
+assert_playbook "$claude_project/.github/skills" "$claude_project/.github/agents"
+assert_playbook "$claude_project/.claude/skills"
+"$ROOT/install.sh" uninstall-project "$claude_project" >/dev/null
+assert_no_playbook "$claude_project/.claude/skills"
+assert_no_playbook "$claude_project/.github/skills" "$claude_project/.github/agents"
+
+no_playbook="$TEST_ROOT/no-playbook-project"
+mkdir -p "$no_playbook"
+"$ROOT/install.sh" project "$no_playbook" --no-playbook >/dev/null
+assert_skills "$no_playbook/.github/skills"
+assert_no_playbook "$no_playbook/.github/skills" "$no_playbook/.github/agents"
+
+own_playbook="$TEST_ROOT/own-playbook-project"
+mkdir -p "$own_playbook/.github/skills/ios-playbook" "$own_playbook/.github/agents"
+printf 'mine\n' > "$own_playbook/.github/skills/ios-playbook/SKILL.md"
+printf 'mine\n' > "$own_playbook/.github/agents/ios-playbook.agent.md"
+grep -q "Kept the iOS Playbook already at" <<<"$("$ROOT/install.sh" project "$own_playbook")" || fail "no note about the user's own Playbook"
+grep -qx mine "$own_playbook/.github/skills/ios-playbook/SKILL.md" || fail "install replaced the user's own Playbook skill"
+grep -qx mine "$own_playbook/.github/agents/ios-playbook.agent.md" || fail "install replaced the user's own Playbook agent"
+"$ROOT/install.sh" uninstall-project "$own_playbook" >/dev/null
+grep -qx mine "$own_playbook/.github/skills/ios-playbook/SKILL.md" || fail "uninstall removed the user's own Playbook skill"
+grep -qx mine "$own_playbook/.github/agents/ios-playbook.agent.md" || fail "uninstall removed the user's own Playbook agent"
+
+"$ROOT/install.sh" personal >/dev/null
+assert_playbook "$HOME/.copilot/skills" "$HOME/.copilot/agents"
+[[ -L "$HOME/.copilot/skills/ios-playbook" ]] || fail "personal install should link the Playbook skill"
+"$ROOT/install.sh" uninstall-personal >/dev/null
+assert_no_playbook "$HOME/.copilot/skills" "$HOME/.copilot/agents"
+
 # Personal upgrade from a 1.x symlink, then copy mode, then uninstall.
 mkdir -p "$HOME/.copilot/skills"
 ln -s "$TEST_ROOT/old-skill" "$HOME/.copilot/skills/ios-swift-master"
@@ -109,8 +148,12 @@ assert_skills "$HOME/.copilot/skills"
 assert_file "$HOME/.copilot/agents/ios-swift-master.agent.md"
 assert_skills "$HOME/.claude/skills"
 assert_file "$HOME/.claude/agents/ios-swift-master.agent.md"
+assert_playbook "$HOME/.claude/skills" "$HOME/.claude/agents"
+[[ ! -L "$HOME/.copilot/agents/ios-playbook.agent.md" ]] || fail "--copy should replace the Playbook agent link with a copy"
 
 "$ROOT/install.sh" uninstall-personal >/dev/null
+assert_no_playbook "$HOME/.copilot/skills" "$HOME/.copilot/agents"
+assert_no_playbook "$HOME/.claude/skills" "$HOME/.claude/agents"
 assert_no_skills "$HOME/.copilot/skills"
 assert_absent "$HOME/.copilot/agents/ios-swift-master.agent.md"
 assert_no_skills "$HOME/.claude/skills"

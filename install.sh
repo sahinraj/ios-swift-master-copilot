@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-VERSION="2.0.0 (Swift 6.4, iOS 27.1, Xcode 27.3)"
+VERSION="2.1.0 (Swift 6.4, iOS 27.1, Xcode 27.3)"
 # The single skill that versions before 2.0.0 installed; removed on upgrade if this script put it there.
 LEGACY_SKILL="ios-swift-master"
 AGENT_FILE="ios-swift-master.agent.md"
@@ -16,10 +16,16 @@ SRC_SKILLS="$SCRIPT_DIR/skills"
 SRC_AGENT="$SCRIPT_DIR/agents/$AGENT_FILE"
 SRC_INSTRUCTIONS="$SCRIPT_DIR/instructions/swift.instructions.md"
 SRC_BLOCK="$SCRIPT_DIR/instructions/copilot-instructions-block.md"
+# The iOS Agent Playbook, copied from sahinraj/ios-agent-playbook by scripts/sync-playbook.sh.
+PLAYBOOK_SKILL="ios-playbook"
+PLAYBOOK_AGENT_FILE="ios-playbook.agent.md"
+SRC_PLAYBOOK_SKILL="$SCRIPT_DIR/playbook/skills/$PLAYBOOK_SKILL"
+SRC_PLAYBOOK_AGENT="$SCRIPT_DIR/playbook/agents/$PLAYBOOK_AGENT_FILE"
 
 COPY_MODE=0
 ALSO_CLAUDE=0
 FORCE=0
+PLAYBOOK=1
 
 # Skill folder names, read from skills/ so a new skill needs no change here.
 SKILLS=()
@@ -41,19 +47,24 @@ Usage:
       Install for all projects on this Mac.
         Skills -> ~/.copilot/skills/<skill>   (one symlink per skill by default)
         Agent  -> ~/.copilot/agents/$AGENT_FILE
+        Playbook -> ~/.copilot/skills/$PLAYBOOK_SKILL and ~/.copilot/agents/$PLAYBOOK_AGENT_FILE
       --copy    copy files instead of symlinking (use if a tool cannot follow symlinks)
       --claude  also link the skills into ~/.claude/skills and the agent into ~/.claude/agents
       --force   replace existing non-managed files (a timestamped backup is kept)
+      --no-playbook  leave out the iOS Agent Playbook skill and agent
 
   ./install.sh project <path-to-repo> [--claude] [--force]
       Install into one repository (required for Copilot for Xcode). Files are copied so they can be committed.
         .github/skills/<skill>/           (one folder per skill)
         .github/agents/$AGENT_FILE
+        .github/skills/$PLAYBOOK_SKILL/ and .github/agents/$PLAYBOOK_AGENT_FILE   (unless --no-playbook)
         .github/instructions/swift.instructions.md
         .github/copilot-instructions.md   (managed block appended or updated, your content is kept)
       --claude  also copy the skills into .claude/skills/ for Claude Code
+      A Playbook you installed yourself, or with its own installer, is left as it is.
 
 Skills: ${SKILLS[*]}
+Also installs the iOS Agent Playbook: the $PLAYBOOK_SKILL skill and $PLAYBOOK_AGENT_FILE (leave out with --no-playbook)
 
   ./install.sh uninstall-personal
   ./install.sh uninstall-project <path-to-repo>
@@ -71,6 +82,58 @@ check_sources() {
     name="$(awk -F': *' '/^name:/{print $2; exit}' "$SRC_SKILLS/$skill/SKILL.md" | tr -d "\"'")"
     [[ "$name" == "$skill" ]] || fail "skills/$skill/SKILL.md name '$name' does not match its folder"
   done
+  if [[ "$PLAYBOOK" == 1 ]]; then
+    [[ -f "$SRC_PLAYBOOK_SKILL/SKILL.md" ]] || fail "Missing $SRC_PLAYBOOK_SKILL/SKILL.md"
+    [[ -f "$SRC_PLAYBOOK_AGENT" ]] || fail "Missing $SRC_PLAYBOOK_AGENT"
+  fi
+}
+
+# ours <dest> <source>: true when <dest> is absent, or this script put it there.
+ours() {
+  local dest="$1" src="$2"
+  if [[ -L "$dest" ]]; then [[ "$(readlink "$dest")" == "$src" ]]; return; fi
+  [[ ! -e "$dest" || -e "$dest/.ios-swift-master-managed" ]]
+}
+
+# place_playbook <skills-dir> <agents-dir or ""> <link|copy>: the Playbook skill and agent.
+# A copy that this script did not install is kept, unless --force is given.
+place_playbook() {
+  [[ "$PLAYBOOK" == 1 ]] || return 0
+  local sdir="$1" adir="$2" mode="$3"
+  local skill="$sdir/$PLAYBOOK_SKILL" agent="$adir/$PLAYBOOK_AGENT_FILE" agent_ours=0
+  # A copied agent file is ours when the copied skill next to it is.
+  if [[ -n "$adir" ]]; then
+    if ours "$agent" "$SRC_PLAYBOOK_AGENT"; then agent_ours=1
+    elif [[ -f "$agent" && ! -L "$agent" && -e "$skill/.ios-swift-master-managed" ]]; then agent_ours=1
+    fi
+  fi
+  if [[ "$FORCE" == 1 ]] || ours "$skill" "$SRC_PLAYBOOK_SKILL"; then
+    [[ -e "$skill" && ! -L "$skill" && -e "$skill/.ios-swift-master-managed" ]] && rm -rf "$skill"
+    place "$SRC_PLAYBOOK_SKILL" "$skill" "$mode"
+  else
+    info "Kept the iOS Playbook already at $skill (not installed by this script)"
+  fi
+  [[ -n "$adir" ]] || return 0
+  if [[ "$FORCE" == 1 || "$agent_ours" == 1 ]]; then
+    [[ -f "$agent" && ! -L "$agent" && "$agent_ours" == 1 ]] && rm -f "$agent"
+    place "$SRC_PLAYBOOK_AGENT" "$agent" "$mode"
+  else
+    info "Kept the iOS Playbook agent already at $agent (not installed by this script)"
+  fi
+}
+
+# remove_playbook <skills-dir> <agents-dir or "">: removes the Playbook only where this script put it.
+remove_playbook() {
+  local skill="$1/$PLAYBOOK_SKILL" agent="${2:+$2/$PLAYBOOK_AGENT_FILE}" managed=0
+  [[ -e "$skill/.ios-swift-master-managed" ]] && managed=1
+  if [[ -L "$skill" && "$(readlink "$skill")" == "$SRC_PLAYBOOK_SKILL" ]] || [[ "$managed" == 1 && ! -L "$skill" ]]; then
+    rm -rf "$skill"; ok "Removed $skill"
+  fi
+  [[ -n "$agent" ]] || return 0
+  if [[ -L "$agent" && "$(readlink "$agent")" == "$SRC_PLAYBOOK_AGENT" ]] || [[ "$managed" == 1 && -f "$agent" && ! -L "$agent" ]]; then
+    rm -f "$agent"; ok "Removed $agent"
+  fi
+  return 0
 }
 
 # place_skills <skills-dir> <link|copy>: one entry per skill.
@@ -192,9 +255,11 @@ install_personal() {
   echo "Installing personal skills and agent ($mode mode)"
   place_skills "$HOME/.copilot/skills" "$mode"
   place "$SRC_AGENT" "$HOME/.copilot/agents/$AGENT_FILE" "$mode"
+  place_playbook "$HOME/.copilot/skills" "$HOME/.copilot/agents" "$mode"
   if [[ "$ALSO_CLAUDE" == 1 ]]; then
     place_skills "$HOME/.claude/skills" "$mode"
     place "$SRC_AGENT" "$HOME/.claude/agents/$AGENT_FILE" "$mode"
+    place_playbook "$HOME/.claude/skills" "$HOME/.claude/agents" "$mode"
   fi
   echo
   info "Next: restart VS Code (or run /skills reload in Copilot CLI)."
@@ -215,10 +280,12 @@ install_project() {
   echo "Installing into $repo/.github"
   place_skills "$repo/.github/skills" copy
   place "$SRC_AGENT" "$repo/.github/agents/$AGENT_FILE" copy
+  place_playbook "$repo/.github/skills" "$repo/.github/agents" copy
   place "$SRC_INSTRUCTIONS" "$repo/.github/instructions/swift.instructions.md" copy
   merge_block "$repo/.github/copilot-instructions.md"
   if [[ "$ALSO_CLAUDE" == 1 ]]; then
     place_skills "$repo/.claude/skills" copy
+    place_playbook "$repo/.claude/skills" "" copy
   fi
   echo
   if [[ "$ALSO_CLAUDE" == 1 ]]; then
@@ -233,6 +300,8 @@ uninstall_personal() {
   echo "Removing personal install"
   remove_skills "$HOME/.copilot/skills"
   remove_skills "$HOME/.claude/skills"
+  remove_playbook "$HOME/.copilot/skills" "$HOME/.copilot/agents"
+  remove_playbook "$HOME/.claude/skills" "$HOME/.claude/agents"
   for p in "$HOME/.copilot/agents/$AGENT_FILE" "$HOME/.claude/agents/$AGENT_FILE"; do
     if [[ -L "$p" || -e "$p/.ios-swift-master-managed" ]]; then rm -rf "$p"; ok "Removed $p"
     elif [[ -f "$p" ]] && grep -q "iOS Swift Master" "$p"; then rm -f "$p"; ok "Removed $p"
@@ -246,6 +315,8 @@ uninstall_project() {
   [[ -d "$repo" ]] || fail "Provide a repository path: ./install.sh uninstall-project /path/to/repo"
   repo="$(cd "$repo" && pwd)"
   echo "Removing project install from $repo/.github"
+  remove_playbook "$repo/.github/skills" "$repo/.github/agents"
+  remove_playbook "$repo/.claude/skills" ""
   local skill
   for skill in "${SKILLS[@]}" "$LEGACY_SKILL"; do
     [[ -e "$repo/.github/skills/$skill/.ios-swift-master-managed" ]] && { rm -rf "$repo/.github/skills/$skill"; ok "Removed $repo/.github/skills/$skill"; }
@@ -265,23 +336,26 @@ verify() {
   local refs skill p
   refs="$(find "$SRC_SKILLS" -path '*/references/*.md' | wc -l | tr -d ' ')"
   ok "${#SKILLS[@]} skills, $refs reference files"
+  [[ -f "$SCRIPT_DIR/playbook/VERSION" ]] && ok "iOS Agent Playbook $(cat "$SCRIPT_DIR/playbook/VERSION")"
   # report <skills-dir>: one line per skill, plus a warning for a leftover pre-2.0 skill.
   report() {
     for skill in "${SKILLS[@]}"; do
       p="$1/$skill/SKILL.md"
       [[ -e "$p" ]] && ok "Found $p" || info "Not installed: $p"
     done
+    [[ -e "$1/$PLAYBOOK_SKILL/SKILL.md" ]] && ok "Found $1/$PLAYBOOK_SKILL/SKILL.md" || info "Not installed: $1/$PLAYBOOK_SKILL/SKILL.md"
     [[ -e "$1/$LEGACY_SKILL" ]] && warn "Old single skill still present: $1/$LEGACY_SKILL (run the install again, or remove it)"
     return 0
   }
   report "$HOME/.copilot/skills"
   report "$HOME/.claude/skills"
-  for p in "$HOME/.copilot/agents/$AGENT_FILE" "$HOME/.claude/agents/$AGENT_FILE"; do
+  for p in "$HOME/.copilot/agents/$AGENT_FILE" "$HOME/.claude/agents/$AGENT_FILE" \
+           "$HOME/.copilot/agents/$PLAYBOOK_AGENT_FILE" "$HOME/.claude/agents/$PLAYBOOK_AGENT_FILE"; do
     [[ -e "$p" ]] && ok "Found $p" || info "Not installed: $p"
   done
   if [[ -n "$repo" ]]; then
     report "$repo/.github/skills"
-    for p in "$repo/.github/agents/$AGENT_FILE" \
+    for p in "$repo/.github/agents/$AGENT_FILE" "$repo/.github/agents/$PLAYBOOK_AGENT_FILE" \
              "$repo/.github/instructions/swift.instructions.md" "$repo/.github/copilot-instructions.md"; do
       [[ -e "$p" ]] && ok "Found $p" || info "Not installed: $p"
     done
@@ -298,6 +372,7 @@ for arg in "$@"; do
     --copy) COPY_MODE=1 ;;
     --claude) ALSO_CLAUDE=1 ;;
     --force) FORCE=1 ;;
+    --no-playbook) PLAYBOOK=0 ;;
     *) ARGS+=("$arg") ;;
   esac
 done
