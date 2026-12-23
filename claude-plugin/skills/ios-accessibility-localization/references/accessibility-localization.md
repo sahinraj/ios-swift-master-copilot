@@ -57,10 +57,14 @@ HStack {
 - `@ScaledMetric(relativeTo: .body) private var iconSize = 24` for non-text dimensions.
 - Switch layouts at large sizes:
 ```swift
-@Environment(\.dynamicTypeSize) private var typeSize
-var body: some View {
-    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-    layout { Label(title, systemImage: icon); Spacer(); Text(value) }
+struct StatRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let title: String, icon: String, value: String
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout { Label(title, systemImage: icon); Spacer(); Text(value) }
+    }
 }
 ```
 - Or `ViewThatFits`.

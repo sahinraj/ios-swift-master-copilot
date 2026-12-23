@@ -92,6 +92,10 @@ for f in sorted(p for p in out.rglob("*") if p.is_file()):
         for n, line in enumerate(text.splitlines(), 1):
             if line.lstrip().startswith("```"):
                 fenced = not fenced
+            elif re.match(r"@\S*\\", line):
+                # Claude Code reads a line that starts with @ as a file to attach,
+                # and the directory flags one whose path has a backslash.
+                fail(f"{rel}:{n}: line starts with @ and a path-like name; indent it inside its code block")
             elif not fenced and re.search(r"\$ARGUMENTS|\$\d+\.\w", line):
                 fail(f"{rel}:{n}: argument placeholder outside a code block; name the closure parameter instead")
     if f.suffix == ".md" and text.startswith("---\n"):
