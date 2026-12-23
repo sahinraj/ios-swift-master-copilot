@@ -29,6 +29,8 @@ jobs:
         run: bash tests/sync_rules_test.sh
       - name: Test Playbook sync
         run: bash tests/sync_playbook_test.sh
+      - name: Check the Claude directory copy is up to date
+        run: bash scripts/build-claude-plugin.sh --check
       - name: Verify package
         run: ./install.sh verify
       - name: Test install and uninstall

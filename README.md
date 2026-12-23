@@ -37,6 +37,7 @@ The script clones the repo into `~/.ios-swift-master` (override with `IOS_SWIFT_
 ios-swift-master-copilot/
 ├── install.sh                                  Installer (personal, project, uninstall, verify)
 ├── .claude-plugin/                             Claude Code plugin and marketplace manifests
+├── claude-plugin/                              Copy for the Claude plugin directory, built by scripts/build-claude-plugin.sh
 ├── CHANGELOG.md                                Release notes
 ├── rules/rules.md                              Source of truth for the non-negotiable rules
 ├── scripts/sync-rules.sh                       Copies the rules into the skills, agent and instructions

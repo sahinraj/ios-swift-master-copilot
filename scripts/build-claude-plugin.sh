@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Builds claude-plugin/, the copy of the plugin submitted to the Claude plugin
+# directory. The directory accepts only Markdown, text, JSON, YAML and images
+# from plugins like this one, so this copy holds the nine skills, the manifest,
+# the icon, a short README and the license, and leaves out the installer,
+# scripts, website, Copilot agent and the bundled Playbook.
+#
+# Edit the main files (skills/, rules/, .claude-plugin/plugin.json, LICENSE)
+# and scripts/claude-plugin/README.md, never claude-plugin/ itself. Then run
+# this script and commit the result.
+#
+#   bash scripts/build-claude-plugin.sh          rebuild claude-plugin/
+#   bash scripts/build-claude-plugin.sh --check  fail if claude-plugin/ is out of date
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT_NAME="claude-plugin"
+
+mode="build"
+case "${1:-}" in
+  "") ;;
+  --check) mode="check" ;;
+  *) printf 'usage: %s [--check]\n' "$0" >&2; exit 2 ;;
+esac
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+OUT="$WORK/$OUT_NAME"
+
+python3 -I - "$ROOT" "$OUT" <<'PY'
+import json, pathlib, re, shutil, sys
+
+root, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+
+def fail(msg):
+    sys.exit(f"build-claude-plugin: {msg}")
+
+shutil.copytree(root / "skills", out / "skills", ignore=shutil.ignore_patterns(".*"))
+
+# The generated-section markers name scripts/sync-rules.sh, which is not in
+# this copy. They only matter in the main files, so drop them here.
+for f in (out / "skills").rglob("*.md"):
+    text = f.read_text(encoding="utf-8")
+    kept = [l for l in text.splitlines(keepends=True)
+            if not re.match(r"^<!-- (BEGIN GENERATED|END GENERATED|rules:)", l)]
+    f.write_text("".join(kept), encoding="utf-8")
+
+# Manifest: the main plugin.json without the agents key, so the default
+# folders load. This copy has no agents/ folder.
+meta = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+meta.pop("agents", None)
+(out / ".claude-plugin").mkdir(parents=True)
+(out / ".claude-plugin" / "plugin.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+shutil.copy(root / ".claude-plugin" / "icon.png", out / ".claude-plugin" / "icon.png")
+
+readme = (root / "scripts" / "claude-plugin" / "README.md").read_text(encoding="utf-8")
+(out / "README.md").write_text(readme.replace("{{VERSION}}", meta["version"]), encoding="utf-8")
+shutil.copy(root / "LICENSE", out / "LICENSE")
+
+# The directory's own limits for plugins from organizations that are not Verified.
+allowed = {".md", ".json", ".png"}
+total = 0
+for f in sorted(p for p in out.rglob("*") if p.is_file()):
+    rel = f.relative_to(out).as_posix()
+    if f.suffix not in allowed and rel != "LICENSE":
+        fail(f"{rel}: file type not allowed in the directory")
+    if f.suffix == ".png":
+        continue
+    data = f.read_bytes()
+    total += len(data)
+    text = data.decode("utf-8")
+    if text.startswith("#!"):
+        fail(f"{rel}: starts with #!")
+    if re.search(r"\b(curl|wget)\b|\|\s*(ba|z)?sh\b", text):
+        fail(f"{rel}: has a download-and-run command")
+    if f.suffix == ".md" and text.startswith("---\n"):
+        front = text.split("\n---\n", 1)[0]
+        keys = {l.split(":", 1)[0] for l in front.splitlines()[1:] if re.match(r"^[A-Za-z-]+:", l)}
+        extra_keys = keys - {"name", "description", "argument-hint", "license"}
+        if extra_keys:
+            fail(f"{rel}: frontmatter keys not allowed here: {sorted(extra_keys)}")
+if total > 500 * 1024:
+    fail(f"files other than images are {total} bytes, over the 500 KiB limit")
+PY
+
+DEST="$ROOT/$OUT_NAME"
+if [[ "$mode" == "check" ]]; then
+  if ! diff -r "$OUT" "$DEST" >/dev/null 2>&1; then
+    diff -r "$OUT" "$DEST" | head -n 40 >&2 || true
+    printf '%s/ is out of date. Run: bash scripts/build-claude-plugin.sh\n' "$OUT_NAME" >&2
+    exit 1
+  fi
+  printf '%s/ is up to date.\n' "$OUT_NAME"
+else
+  rm -rf "$DEST"
+  cp -R "$OUT" "$DEST"
+  printf 'Built %s/.\n' "$OUT_NAME"
+fi
