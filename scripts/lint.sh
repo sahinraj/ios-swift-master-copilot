@@ -7,6 +7,7 @@
 #   - relative links in the README, the skills and the references point at real files
 #   - the newest CHANGELOG heading matches the version in install.sh
 #   - the README version line and the website show that version and the reference count
+#   - the copied iOS Agent Playbook has its skill, agent and version
 #
 #   scripts/lint.sh            lint this repository
 #   LINT_ROOT=<dir> scripts/lint.sh   lint another copy (used by tests)
@@ -150,6 +151,29 @@ if [[ -n "$version" ]]; then
   fi
   [[ -z "$readme_version" || "$readme_version" == "$version" ]] && ok "README and website match $version and $count references"
 fi
+
+# 7. The copied iOS Agent Playbook
+PB="$ROOT/playbook"
+before=$errors
+pb_skill="$PB/skills/ios-playbook/SKILL.md"
+pb_agent="$PB/agents/ios-playbook.agent.md"
+if [[ ! -f "$pb_skill" || ! -f "$pb_agent" || ! -s "$PB/VERSION" ]]; then
+  err "playbook/ needs skills/ios-playbook/SKILL.md, agents/ios-playbook.agent.md and VERSION (run scripts/sync-playbook.sh)"
+else
+  [[ "$(front "$pb_skill" name)" == "ios-playbook" ]] || err "playbook/skills/ios-playbook/SKILL.md name must be ios-playbook"
+  [[ -n "$(front "$pb_skill" description)" ]] || err "playbook/skills/ios-playbook/SKILL.md has no description"
+  [[ -n "$(front "$pb_agent" name)" && -n "$(front "$pb_agent" description)" ]] || err "the Playbook agent needs name and description in its front matter"
+  for f in "$pb_skill" "$PB"/skills/ios-playbook/references/*.md; do
+    [[ -f "$f" ]] || continue
+    dir="$(dirname "$f")"
+    while IFS= read -r target; do
+      target="${target%%#*}"
+      [[ -z "$target" ]] && continue
+      [[ -e "$dir/$target" ]] || err "${f#"$ROOT"/} links to missing $target"
+    done < <(grep -oE '\]\([^)[:space:]]+\)' "$f" | sed -e 's/^](//' -e 's/)$//' | grep -vE '^([a-zA-Z][a-zA-Z0-9+.-]*:|#|/)' || true)
+  done
+fi
+[[ $errors -eq $before ]] && ok "iOS Agent Playbook $(cat "$PB/VERSION" 2>/dev/null) is in playbook/"
 
 if [[ $errors -gt 0 ]]; then
   printf 'Lint failed with %d error(s).\n' "$errors" >&2

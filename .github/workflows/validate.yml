@@ -27,6 +27,8 @@ jobs:
         run: bash tests/watch_test.sh
       - name: Test rules sync
         run: bash tests/sync_rules_test.sh
+      - name: Test Playbook sync
+        run: bash tests/sync_playbook_test.sh
       - name: Verify package
         run: ./install.sh verify
       - name: Test install and uninstall

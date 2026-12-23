@@ -6,9 +6,9 @@
 [![Release](https://img.shields.io/github/v/release/sahinraj/ios-swift-master-copilot)](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-62e6bd.svg)](LICENSE)
 
-Nine focused skills, a custom agent and an instruction set that make GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2 and 27.3). It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skills also work in Claude Code.
+Nine focused skills, a custom agent and an instruction set that make GitHub Copilot an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27 and 27.1, Xcode 27.2 and 27.3), plus the [iOS Agent Playbook](https://github.com/sahinraj/ios-agent-playbook) skill and agent for planning, slicing and verifying larger changes. It works in VS Code, Copilot CLI, Copilot cloud agent, Copilot code review and Copilot for Xcode, and the same skills also work in Claude Code.
 
-Version 2.0.0 (December 2026), built against Swift 6.4.2, Xcode 27.2 and Xcode 27.3, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 2.1.0 (December 2026), built against Swift 6.4.2, Xcode 27.2 and Xcode 27.3, the WWDC26 SwiftUI and SwiftData releases and the iOS 27.1 iPhone Duo APIs, with a preview of Swift 6.5. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 This is an independent community project and is not affiliated with or endorsed by Apple, GitHub, Microsoft, or Anthropic.
 
@@ -56,6 +56,7 @@ ios-swift-master-copilot/
 │       └── references/                         Loaded on demand, only when a task needs them (21 files in all)
 ├── evals/                                      Benchmark tasks and scorer (with vs without the skill)
 ├── agents/ios-swift-master.agent.md            "iOS Swift Master" custom agent
+├── playbook/                                   iOS Agent Playbook skill and agent, copied by scripts/sync-playbook.sh
 └── instructions/
     ├── swift.instructions.md                   Always-on rules for **/*.swift
     └── copilot-instructions-block.md           Block merged into .github/copilot-instructions.md
@@ -103,19 +104,21 @@ cd ios-swift-master-copilot
 This creates:
 - `~/.copilot/skills/<skill>` for each of the nine skills (symlinks)
 - `~/.copilot/agents/ios-swift-master.agent.md` (symlink)
+- `~/.copilot/skills/ios-playbook` and `~/.copilot/agents/ios-playbook.agent.md`, the iOS Agent Playbook (symlinks)
 
 Options:
 - `--claude` also links into `~/.claude/skills` and `~/.claude/agents` so Claude Code picks up the same skills.
 - `--copy` copies instead of symlinking, if a tool will not follow symlinks.
 - `--force` replaces an existing folder you created yourself (the old one is backed up with a timestamp).
+- `--no-playbook` leaves out the iOS Agent Playbook. A Playbook you already installed yourself, or with its own installer, is kept as it is.
 
 Because it's a symlink, editing files in `~/Developer/ios-swift-master-copilot` updates every tool at once.
 
 ### Verify in VS Code
 1. Restart VS Code.
 2. Open the Chat view and switch to Agent mode.
-3. Type `/skills` and confirm the nine skills are listed, from `swift-language` to `ios-testing-debugging`.
-4. Type `/agents` (or open the agent dropdown) and confirm "iOS Swift Master" is listed.
+3. Type `/skills` and confirm the nine skills are listed, from `swift-language` to `ios-testing-debugging`, along with `ios-playbook`.
+4. Type `/agents` (or open the agent dropdown) and confirm "iOS Swift Master" and "iOS Playbook" are listed.
 5. If something is missing, right-click in the Chat view, select **Diagnostics**, and look for load errors.
 
 ### Verify in Copilot CLI
@@ -135,6 +138,7 @@ copilot
 This copies into the repo:
 - `.github/skills/<skill>/` for each of the nine skills
 - `.github/agents/ios-swift-master.agent.md`
+- `.github/skills/ios-playbook/` and `.github/agents/ios-playbook.agent.md`, the iOS Agent Playbook (leave them out with `--no-playbook`)
 - `.github/instructions/swift.instructions.md`
 - `.github/copilot-instructions.md` (a marked block is appended; your existing content is preserved)
 
@@ -165,7 +169,7 @@ Install it as a plugin. In Claude Code, run:
 /plugin install ios-swift-master@ios-swift-master
 ```
 
-The same marketplace also lists the [iOS Agent Playbook](https://github.com/sahinraj/ios-agent-playbook), the planning and verification process that pairs with this skill:
+The plugin holds the nine Swift skills. The same marketplace also lists the [iOS Agent Playbook](https://github.com/sahinraj/ios-agent-playbook), the planning and verification process that pairs with them:
 
 ```
 /plugin install ios-playbook@ios-swift-master
