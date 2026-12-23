@@ -66,6 +66,14 @@ for f in sorted(p for p in out.rglob("*") if p.is_file()):
     if f.suffix not in allowed and rel != "LICENSE":
         fail(f"{rel}: file type not allowed in the directory")
     if f.suffix == ".png":
+        # The directory screens the printable bytes of images too, and flags
+        # any that look like a download-and-run command. Compressed pixels can
+        # spell one by chance, so check the bytes and the printable bytes alone.
+        data = f.read_bytes()
+        for view in (data, re.sub(rb"[^\x20-\x7e]", b"", data)):
+            m = re.search(rb"(?i)sh|curl|wget|iwr|irm|iex|bash|base64|eval|http", view)
+            if m:
+                fail(f"{rel}: its bytes spell {m.group()!r}; save the image again with other compression settings")
         continue
     data = f.read_bytes()
     total += len(data)
