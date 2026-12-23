@@ -144,7 +144,7 @@ It creates two view types, destroys state when the condition flips and breaks an
 ## 10. Animations and identity
 - Animations need stable identity to interpolate. Identity changes produce transitions (insert/remove) instead.
 - Scope `.animation(_, value:)` to the smallest subtree.
-- `transaction { $0.animation = nil }` to disable animation for a subtree.
+- `transaction { tx in tx.animation = nil }` to disable animation for a subtree.
 - `contentTransition(.identity)` to stop cross-fades.
 
 ## 11. Build-time performance
