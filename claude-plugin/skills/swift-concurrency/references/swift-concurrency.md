@@ -241,7 +241,7 @@ final class BadgeStore {
         token = withContinuousObservationTracking(options: [.didSet]) { [weak self] event in
             guard let self else { return }
             if event.kind == .initial || event.matches(\Inbox.messages) {
-                self.unread = inbox.messages.count { !$0.isRead }
+                self.unread = inbox.messages.count { ($0.isRead == false) }
             }
         }
     }
