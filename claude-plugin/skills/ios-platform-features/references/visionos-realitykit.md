@@ -29,8 +29,8 @@ Windows, volumes and immersive spaces on Apple Vision Pro, and RealityKit conten
 ## 2. Opening and closing spaces
 ```swift
 struct LaunchView: View {
-    @Environment(\.openImmersiveSpace) private var openImmersiveSpace
-    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    @Environment(\EnvironmentValues.openImmersiveSpace) private var openImmersiveSpace
+    @Environment(\EnvironmentValues.dismissImmersiveSpace) private var dismissImmersiveSpace
     @State private var isOpen = false        // what the toggle asks for
     @State private var isShowing = false     // what is actually open
     @State private var isBusy = false        // an open or dismiss is in progress
@@ -59,7 +59,7 @@ struct LaunchView: View {
 ```
 - Always handle `.userCancelled` and `.error`; opening can fail when another app holds immersion.
 - Track open state in the app model, not only in a view, because the user can close the space with the system controls. Use `.onDisappear` on the space's root view to reset it.
-- Open extra windows with `@Environment(\.openWindow)` and an id.
+- Open extra windows with `@Environment(\EnvironmentValues.openWindow)` and an id.
 
 ## 3. RealityView and loading content
 ```swift

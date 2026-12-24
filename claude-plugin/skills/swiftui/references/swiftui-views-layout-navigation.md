@@ -130,7 +130,7 @@ struct AppNavigation: View {
 - Alerts and dialogs: `.alert("Title", isPresented:actions:message:)`; 2027 SDK adds `item:` overloads for `.alert` and `.confirmationDialog` so one optional drives presentation and value.
 - `.inspector(isPresented:) { }` for trailing panels (iPad/Mac), sheet on compact iPhone.
 - `.contextMenu { } preview: { }`, `.menuActionDismissBehavior`.
-- `dismiss` via `@Environment(\.dismiss)`.
+- `dismiss` via `@Environment(\EnvironmentValues.dismiss)`.
 - Error presentation: store an `Error?`/`LocalizedError?` in state and present with `alert(isPresented:error:)` or the item-based API.
 
 ## 8. Tabs and toolbars

@@ -35,7 +35,7 @@ struct OpsApp: App {
 }
 ```
 - Scenes: `WindowGroup`, `Window`, `DocumentGroup`, `Settings` (macOS), `MenuBarExtra` (macOS), `ImmersiveSpace` (visionOS), `UtilityWindow`, `DocumentGroupLaunchScene`.
-- Scene phase: `@Environment(\.scenePhase)` for foreground/background transitions (save, pause timers).
+- Scene phase: `@Environment(\EnvironmentValues.scenePhase)` for foreground/background transitions (save, pause timers).
 - Use `@UIApplicationDelegateAdaptor` only for things SwiftUI lacks (push registration, some SDK setup).
 - Handle container creation failures gracefully in production (show a recovery screen, log, attempt store reset with user consent).
 
@@ -47,14 +47,14 @@ struct OpsApp: App {
 | Two-way access to a parent's value | `@Binding var isOn: Bool` |
 | Bindings into an Observable object passed in | `@Bindable var store: FlightStore` or `@Bindable var store = store` inside body |
 | Shared object across a subtree | `.environment(store)` + `@Environment(FlightStore.self) private var store` |
-| Shared value/config across a subtree | `@Entry var dateStyle: Date.FormatStyle = .dateTime` in `EnvironmentValues` + `@Environment(\.dateStyle)` |
+| Shared value/config across a subtree | `@Entry var dateStyle: Date.FormatStyle = .dateTime` in `EnvironmentValues` + `@Environment(\EnvironmentValues.dateStyle)` |
 | Focus | `@FocusState private var focusedField: Field?` |
 | Gesture transient state | `@GestureState` |
 | Matched geometry / transitions | `@Namespace` |
 | UserDefaults-backed setting | `@AppStorage("key")` |
 | Per-scene restoration | `@SceneStorage("key")` |
 | SwiftData fetch in view | `@Query` |
-| SwiftData context | `@Environment(\.modelContext)` |
+| SwiftData context | `@Environment(\EnvironmentValues.modelContext)` |
 
 Rules:
 - `@State` is always `private` and owned by the view that declares it.
@@ -124,7 +124,7 @@ extension EnvironmentValues {
 RootView().environment(\.unitsPreference, .metric)
 
 struct AltitudeLabel: View {
-    @Environment(\.unitsPreference) private var units
+    @Environment(\EnvironmentValues.unitsPreference) private var units
     let feet: Double
     var body: some View { Text(units.format(feet: feet)) }
 }

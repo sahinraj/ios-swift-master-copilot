@@ -53,11 +53,11 @@ Embed SwiftUI in UIKit:
 AppKit: `NSViewRepresentable`, `NSHostingView`, `NSHostingController`.
 
 ## 2. App lifecycle and scenes
-- SwiftUI `App` lifecycle with `@Environment(\.scenePhase)`: `.active`, `.inactive`, `.background`. Save state on `.background`.
+- SwiftUI `App` lifecycle with `@Environment(\EnvironmentValues.scenePhase)`: `.active`, `.inactive`, `.background`. Save state on `.background`.
 - UIKit scene-based lifecycle (`UISceneDelegate`) is required for multi-window iPad; SwiftUI handles it for you.
 - `@UIApplicationDelegateAdaptor(AppDelegate.self)` for push token registration, background URL session events, third-party SDK hooks.
 - State restoration: `@SceneStorage`, `NavigationPath.codable`, `NSUserActivity`.
-- Multiple windows: `WindowGroup(for: Trip.ID.self) { $id in }` + `@Environment(\.openWindow)`.
+- Multiple windows: `WindowGroup(for: Trip.ID.self) { $id in }` + `@Environment(\EnvironmentValues.openWindow)`.
 
 ## 3. Background execution
 - `BGTaskScheduler` with `BGAppRefreshTask` (short refresh) and `BGProcessingTask` (long, can require power/network). Register identifiers in Info.plist `BGTaskSchedulerPermittedIdentifiers`.

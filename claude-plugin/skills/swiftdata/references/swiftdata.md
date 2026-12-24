@@ -91,7 +91,7 @@ let container = try ModelContainer(for: schema, migrationPlan: OpsMigrationPlan.
 - Custom data stores (iOS 18): `DataStore` protocol for backing SwiftData with your own storage (JSON, remote).
 
 ## 4. ModelContext
-- Main context: `container.mainContext` (MainActor) or `@Environment(\.modelContext)`.
+- Main context: `container.mainContext` (MainActor) or `@Environment(\EnvironmentValues.modelContext)`.
 - `insert(_:)`, `delete(_:)`, `delete(model:where:)` for batch deletes, `save()`, `rollback()`, `hasChanges`, `autosaveEnabled` (true for main context), `fetch`, `fetchCount`, `fetchIdentifiers`, `enumerate(_:batchSize:)`, `model(for: PersistentIdentifier)`, `registeredModel(for:)`, `transaction { }`, `author` (for history), `undoManager`.
 - Contexts are not Sendable. One context per actor.
 - Save explicitly after batches of important changes (autosave timing is not guaranteed before app termination or crashes). Save in `scenePhase == .background` handlers.

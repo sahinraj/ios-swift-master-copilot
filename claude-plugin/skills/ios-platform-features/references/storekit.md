@@ -99,7 +99,7 @@ enum StoreError: Error { case unknownAccount }
 ```
 - `Product.products(for:)` returns only IDs that exist and are available in the storefront. A missing product is not an error; handle the empty case.
 - Show `product.displayPrice`, never a hard-coded price. Use `product.subscription?.subscriptionPeriod` for the period.
-- In SwiftUI, prefer `@Environment(\.purchase) private var purchase` and `try await purchase(product)` (iOS 17+), which presents the sheet in the right scene. From UIKit on iOS 18.2+, use the purchase API that takes the presenting `UIViewController` (an `NSWindow` on macOS).
+- In SwiftUI, prefer `@Environment(\EnvironmentValues.purchase) private var purchase` and `try await purchase(product)` (iOS 17+), which presents the sheet in the right scene. From UIKit on iOS 18.2+, use the purchase API that takes the presenting `UIViewController` (an `NSWindow` on macOS).
 - Grant non-consumables and subscriptions only from `refreshEntitlements()` (section 4), at launch, after every transaction and when access is due to change, so expired, revoked and upgraded purchases drop out.
 - Consumables are the exception: `currentEntitlements` never includes them, so credit each one once in `deliver(_:)`, keyed by `transaction.id`, and finish only after that credit is saved. If saving throws, leave the transaction unfinished so StoreKit delivers it again.
 - `appAccountToken` must be a UUID you can map to your user. It comes back on the transaction, so credit consumables to that account, never to whoever is signed in when the transaction arrives.
@@ -109,7 +109,7 @@ enum StoreError: Error { case unknownAccount }
 @main
 struct ShopApp: App {
     @State private var store = Store(ledger: CoinLedger())   // CoinLedger: your ConsumableLedger
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\EnvironmentValues.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
             ContentView()
