@@ -2,8 +2,20 @@
 
 ## Dynamic Type and layout
 - Use text styles (`.body`, `.headline`) or `Font.custom(_:size:relativeTo:)`.
-- `@ScaledMetric(relativeTo: .body) private var iconSize = 24` for non-text dimensions.
+- Scale non-text dimensions, such as icon sizes, with `ScaledMetric`:
+
+```swift
+struct FlightIcon: View {
+    @ScaledMetric(relativeTo: .body) private var iconSize = 24
+
+    var body: some View {
+        Image(systemName: "airplane").frame(width: iconSize, height: iconSize)
+    }
+}
+```
+
 - Switch layouts at large sizes:
+
 ```swift
 struct StatRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -15,6 +27,12 @@ struct StatRow: View {
     }
 }
 ```
+
 - Or `ViewThatFits`.
-- Avoid fixed heights on text containers. Allow wrapping (`lineLimit(nil)`), use `fixedSize(horizontal: false, vertical: true)` where needed.
-- `dynamicTypeSize(...DynamicTypeSize.accessibility2)` to cap only where layout truly cannot adapt (tab bars, compact badges), never for body content.
+- Avoid fixed heights on text containers. Allow wrapping with `lineLimit(nil)`, and use `fixedSize(horizontal: false, vertical: true)` where needed.
+- Cap Dynamic Type only where layout truly cannot adapt (tab bars, compact badges), never for body content:
+
+```swift
+TabBadge(count: unread)
+    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+```
