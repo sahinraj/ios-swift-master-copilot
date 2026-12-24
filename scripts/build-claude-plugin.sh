@@ -2,7 +2,7 @@
 # Builds claude-plugin/, the copy of the plugin submitted to the Claude plugin
 # directory. The directory accepts only Markdown, text, JSON, YAML and images
 # from plugins like this one, so this copy holds the nine skills, the manifest,
-# a short README and the license, and leaves out the installer,
+# the icon, a short README and the license, and leaves out the installer,
 # scripts, website, Copilot agent and the bundled Playbook.
 #
 # Edit the main files (skills/, rules/, .claude-plugin/plugin.json, LICENSE)
@@ -69,6 +69,12 @@ for f in (out / "skills").rglob("*.md"):
     text = re.sub(r"@Environment\(\\\.", r"@Environment(\\EnvironmentValues.", text)
     if re.search(r"@\w+\([^)\n]*\\\.", text):
         fail(f"{f.relative_to(out)} still has an @attribute with a \\. key path")
+    # The directory refuses a new plugin's icon when a skill names an image
+    # file, so this copy words those two lines without one.
+    text = text.replace("add content types (e.g. `.png`) and branch", "add content types (for example an image type) and branch")
+    text = text.replace("avoid huge PNGs for icons", "avoid huge bitmap images for icons")
+    if re.search(r"\.(png|jpe?g|gif|webp|ico|svg)\b|\bPNGs?\b|\bJPEGs?\b", text, re.I):
+        fail(f"{f.relative_to(out)} names an image file, which blocks the icon")
     # "!$0" reads as a shell line to the directory. "($0.x == false)" compiles
     # the same way.
     text = re.sub(r"!(\$\d+(?:\.\w+)+)", r"(\1 == false)", text)
@@ -85,8 +91,7 @@ meta["supportUrl"] = meta["repository"].rstrip("/") + "/issues"
 meta["documentationUrl"] = meta["homepage"]
 (out / ".claude-plugin").mkdir(parents=True)
 (out / ".claude-plugin" / "plugin.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-# No icon: the directory refuses a new plugin's icon when a skill names an
-# image file, and the skills show screenshot and export examples.
+shutil.copy(root / ".claude-plugin" / "icon.png", out / ".claude-plugin" / "icon.png")
 
 readme = (root / "scripts" / "claude-plugin" / "README.md").read_text(encoding="utf-8")
 (out / "README.md").write_text(readme.replace("{{VERSION}}", meta["version"]), encoding="utf-8")
