@@ -162,10 +162,10 @@ Group {
 ### 2. Look and feel refresh
 - Liquid Glass gets a refined appearance automatically and follows the new system Liquid Glass tint slider. No code changes needed.
 - On macOS, custom glass elements can be `interactive()` and respond to the pointer.
-- iPad windows dim icons and text when inactive, like Mac. Adjust custom elements with `@Environment(\.appearsActive)`:
+- iPad windows dim icons and text when inactive, like Mac. Adjust custom elements with `@Environment(\EnvironmentValues.appearsActive)`:
 ```swift
 struct AccountFooter: View {
-    @Environment(\.appearsActive) private var appearsActive
+    @Environment(\EnvironmentValues.appearsActive) private var appearsActive
     var body: some View {
         AccountBadge().opacity(appearsActive ? 1 : 0.5)
     }
@@ -455,7 +455,7 @@ struct PlayerScreen: View {
 ```
 - `.split`: primary and secondary always get separate space (top/bottom in portrait, leading/trailing in landscape; a closed iPhone Duo in landscape shows only the primary). `.split.axes(.vertical)` limits the axes.
 - `.overlay`: primary floats over secondary on a flat display and moves beside it when the device is folded. Good for video plus controls, maps plus a card. Pin it with `.overlayArrangementEdge(_:)`.
-- Size the panes with `.splitArrangementLayoutRatio(_:)`, `.splitArrangementLayoutSize(minWidth:idealWidth:maxWidth:minHeight:idealHeight:maxHeight:)` or `.splitArrangementFixedLayoutSize(horizontal:vertical:)`. Read `@Environment(\.splitArrangementAxis)` or `\.overlayArrangementZIndex` in subviews.
+- Size the panes with `.splitArrangementLayoutRatio(_:)`, `.splitArrangementLayoutSize(minWidth:idealWidth:maxWidth:minHeight:idealHeight:maxHeight:)` or `.splitArrangementFixedLayoutSize(horizontal:vertical:)`. Read `@Environment(\EnvironmentValues.splitArrangementAxis)` or `\.overlayArrangementZIndex` in subviews.
 - Custom styles: conform to `ArrangementViewStyle` and use `configuration.primary` / `configuration.secondary`.
 - Do not nest an `ArrangementView` inside a `ScrollView`, `List`, grid or `NavigationSplitView`, and do not put a `NavigationSplitView` or `TabView` inside one.
 
@@ -513,7 +513,7 @@ struct HingeDial: View {
 
 ### 4. Vertical-axis toolbars
 On iPhone Duo the system can place bars along a vertical edge.
-- Read `@Environment(\.toolbarVerticalEdge)` to position custom bars relative to the system's.
+- Read `@Environment(\EnvironmentValues.toolbarVerticalEdge)` to position custom bars relative to the system's.
 - `.toolbarVerticalBehavior(.disabled)` falls back to horizontal top/bottom bars. Use it only for screens that need horizontal bars (full-screen video, calculator-style layouts), set it once per screen, and use `toolbarVisibility(_:for:)` to hide bars instead.
 - Per item: `.axisBehavior(.horizontalOnly)` or `.axisBehavior(.verticalPreferred)` on `ToolbarContent` (a `ToolbarItemAxisBehavior`).
 - `.toolbarVerticalCompressionBehavior(.prefersToolbarItems)` or `.prefersTabBar` decides what compresses first when bars compete for space.

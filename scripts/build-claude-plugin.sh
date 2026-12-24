@@ -63,7 +63,13 @@ for f in (out / "skills").rglob("*.md"):
     text = f.read_text(encoding="utf-8")
     kept = [l for l in text.splitlines(keepends=True)
             if not re.match(r"^<!-- (BEGIN GENERATED|END GENERATED|rules:)", l)]
-    f.write_text("".join(kept), encoding="utf-8")
+    text = "".join(kept)
+    # The directory reads "@Environment(\.name)" as an @ file mention and
+    # refuses the file. The full key path compiles the same way.
+    text = re.sub(r"@Environment\(\\\.", r"@Environment(\\EnvironmentValues.", text)
+    if re.search(r"@\w+\([^)\n]*\\\.", text):
+        fail(f"{f.relative_to(out)} still has an @attribute with a \\. key path")
+    f.write_text(text, encoding="utf-8")
 
 # Manifest: the main plugin.json without the agents key, so the default
 # folders load. This copy has no agents/ folder.
