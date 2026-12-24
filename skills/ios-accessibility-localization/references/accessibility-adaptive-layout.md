@@ -1,18 +1,35 @@
 # Accessibility: layouts that adapt to large text
 
-- Switch layouts at large sizes:
+- Switch layouts at large sizes. `AnyLayout` keeps the children's identity and state when the layout changes:
 
 ```swift
 struct StatRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    let title: String, icon: String, value: String
+    var title: String
+    var icon: String
+    var value: String
+
+    private var layout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading))
+            : AnyLayout(HStackLayout())
+    }
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-        layout { Label(title, systemImage: icon); Spacer(); Text(value) }
+        layout {
+            Label(title, systemImage: icon)
+            Spacer()
+            Text(value)
+        }
     }
 }
 ```
 
-- Or `ViewThatFits`.
-- Avoid fixed heights on text containers. Allow wrapping with `lineLimit(nil)`, and use `fixedSize(horizontal: false, vertical: true)` where needed.
+- Or use `ViewThatFits`, which shows the first child that fits.
+- Avoid fixed heights on text containers. Allow wrapping, and stop the text from being cut off where needed:
+
+```swift
+Text(flight.remarks)
+    .lineLimit(nil)
+    .fixedSize(horizontal: false, vertical: true)
+```
