@@ -78,7 +78,7 @@ Keep praise short and specific. Do not rewrite the whole PR; suggest the smalles
 
 ## Security and privacy
 - [ ] No secrets in code, logs, analytics.
-- [ ] Tokens in Keychain with correct accessibility.
+- [ ] Tokens in secure storage with correct accessibility.
 - [ ] Sensitive values logged with `privacy: .private`.
 - [ ] Deep links and file imports validated.
 - [ ] Purpose strings and privacy manifest updated for new APIs or SDKs.

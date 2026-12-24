@@ -79,14 +79,14 @@ final class SyncEngine {
 ## 4. Managed devices and configuration
 - Managed App Configuration: read MDM-provided keys from `UserDefaults.standard.dictionary(forKey: "com.apple.configuration.managed")`; observe `UserDefaults.didChangeNotification`. Provide safe defaults and validate every value.
 - Feedback to MDM via `com.apple.feedback.managed` key where supported.
-- Per-app VPN, Extensible Enterprise SSO, managed Keychain/certificates are configured via MDM; the app should not hard-code environment assumptions.
+- Per-app VPN, Extensible Enterprise SSO, managed secure storage/certificates are configured via MDM; the app should not hard-code environment assumptions.
 - Declarative Device Management and managed Apple Accounts affect data separation; test with managed and personal accounts on the same device if supported by policy.
 - Single App Mode / Autonomous Single App Mode for kiosk deployments (`UIAccessibility.requestGuidedAccessSession`).
 - Distribution: Apple Business Manager custom apps or Enterprise Program in-house distribution per organization policy.
 
 ## 5. Identity and session handling on shared devices
 - Short-lived sessions with inactivity timeout; re-auth with biometrics or SSO.
-- On sign-out: wipe user-scoped stores, Keychain items, caches, URLCache, cookies, pending notifications.
+- On sign-out: wipe user-scoped stores, secure storage items, caches, URLCache, cookies, pending notifications.
 - Shared iPad: per-user data separation; never mix user data in a single store without a user key in every record.
 - Hide sensitive screens in app switcher snapshots.
 

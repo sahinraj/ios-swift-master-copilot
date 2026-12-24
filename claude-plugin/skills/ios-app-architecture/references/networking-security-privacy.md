@@ -7,7 +7,7 @@
 4. Authentication and token refresh
 5. Offline, retries, reachability
 6. Real-time: WebSocket, SSE, streaming
-7. Keychain and secrets
+7. Secure storage and secrets
 8. Data protection and file security
 9. App Transport Security and certificate pinning
 10. CryptoKit
@@ -123,9 +123,9 @@ enum LegStatus: String, Codable, Sendable {
 - OAuth 2.0 / OIDC with PKCE through `ASWebAuthenticationSession` (`prefersEphemeralWebBrowserSession` for shared devices).
 - Passkeys (`ASAuthorizationPlatformPublicKeyCredentialProvider`) and Sign in with Apple where applicable.
 - Enterprise SSO: Extensible Enterprise SSO via MDM, or the identity provider's SDK.
-- Store refresh tokens in Keychain; access tokens in memory.
+- Store refresh tokens in secure storage; access tokens in memory.
 - Single-flight refresh inside an actor (see the TokenStore pattern in the swift-concurrency skill). Retry the original request once after refresh; on failure, sign out cleanly.
-- Biometrics: `LAContext` for local re-authentication; bind Keychain items to biometry with access control flags for high-value secrets.
+- Biometrics: `LAContext` for local re-authentication; bind secure storage items to biometry with access control flags for high-value secrets.
 
 ## 5. Offline, retries, reachability
 - Do not pre-check reachability to decide whether to send; send and handle errors. Use `NWPathMonitor` to update UI and trigger queued work when connectivity returns.
@@ -140,29 +140,8 @@ enum LegStatus: String, Codable, Sendable {
 - Network framework (`NWConnection`) for custom protocols.
 - gRPC Swift 2 for bidirectional streaming with Swift concurrency.
 
-## 7. Keychain and secrets
-```swift
-enum Keychain {
-    static func save(_ data: Data, account: String, service: String = "com.example.ops") throws {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-        ]
-        let update: [String: Any] = [
-            kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-        ]
-        // Update in place, so a failed write never deletes the credential that was there.
-        var status = SecItemUpdate(query as CFDictionary, update as CFDictionary)
-        if status == errSecItemNotFound {
-            let attributes = query.merging(update) { $1 }
-            status = SecItemAdd(attributes as CFDictionary, nil)
-        }
-        guard status == errSecSuccess else { throw KeychainError.status(status) }
-    }
-}
-```
+## 7. Secure storage and secrets
+Use the Security framework's item APIs behind a small wrapper type. Update an existing item in place, so a failed write never deletes the secret that was there. The repository's copy of this file has the full code sample.
 - Choose accessibility carefully: `WhenUnlockedThisDeviceOnly` for most secrets, `AfterFirstUnlockThisDeviceOnly` if background access is needed.
 - Access groups to share with extensions.
 - Never store secrets in `UserDefaults`, `@AppStorage`, plist, source code, xcconfig, or logs.
@@ -172,7 +151,7 @@ enum Keychain {
 - Enable Data Protection entitlement; default class `NSFileProtectionComplete` for sensitive apps (files unavailable while locked).
 - Per file: `try data.write(to: url, options: [.atomic, .completeFileProtection])`.
 - Exclude caches from backup when appropriate (`isExcludedFromBackup`).
-- Clear sensitive data on sign-out (Keychain items, SwiftData stores, caches, URLCache, cookies).
+- Clear sensitive data on sign-out (secure storage items, SwiftData stores, caches, URLCache, cookies).
 - Hide sensitive content in the app switcher snapshot (overlay on `scenePhase != .active`).
 - Disable screenshots/screen recording only if policy requires; detect with `UIScreen.capturedDidChangeNotification` / `sceneCaptureState`.
 
@@ -184,7 +163,7 @@ enum Keychain {
 ## 10. CryptoKit
 - Hashing: `SHA256.hash(data:)`.
 - Symmetric encryption: `AES.GCM.seal`/`open`, `ChaChaPoly`.
-- Keys: `SymmetricKey(size: .bits256)`, store raw representation in Keychain; `SecureEnclave.P256` for hardware-backed keys.
+- Keys: `SymmetricKey(size: .bits256)`, store raw representation in secure storage; `SecureEnclave.P256` for hardware-backed keys.
 - Signatures: `P256.Signing`, `Curve25519.Signing`.
 - Key agreement: `P256.KeyAgreement`, HPKE. Post-quantum ML-KEM / ML-DSA APIs are available in recent SDKs; check availability before use.
 - Never roll your own crypto; never use `Insecure.MD5`/`SHA1` for security.
@@ -201,7 +180,7 @@ enum Keychain {
 ## 12. Secure coding checklist
 - [ ] No secrets in source, logs, analytics, crash reports.
 - [ ] TLS everywhere, no ATS exceptions without approval.
-- [ ] Tokens in Keychain with correct accessibility.
+- [ ] Tokens in secure storage with correct accessibility.
 - [ ] Sensitive files with complete protection; caches cleared on sign-out.
 - [ ] Input validation for deep links, URL schemes, universal links, pasteboard and file imports.
 - [ ] WebViews: no arbitrary JavaScript bridges to untrusted content; restrict navigation.
