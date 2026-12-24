@@ -15,7 +15,7 @@ Read only the file the task needs; each is self-contained.
 |---|---|
 | Accessibility baseline, VoiceOver labels, traits, actions, rotors, announcements | [references/accessibility-voiceover.md](references/accessibility-voiceover.md) |
 | Dynamic Type text styles and scaled metrics | [references/accessibility-scaled-metrics.md](references/accessibility-scaled-metrics.md) |
-| Layouts that adapt at accessibility sizes, wrapping text | [references/accessibility-adaptive-layout.md](references/accessibility-adaptive-layout.md) |
+| Layouts that adapt at accessibility sizes, wrapping text | [accessibility-adaptive-layout.md on GitHub](https://github.com/sahinraj/ios-swift-master-copilot/blob/main/skills/ios-accessibility-localization/references/accessibility-adaptive-layout.md) |
 | Capping Dynamic Type for tab bars and badges | [references/accessibility-type-size-limits.md](references/accessibility-type-size-limits.md) |
 | Contrast, color without meaning alone, reduce motion and transparency | [references/accessibility-color-motion.md](references/accessibility-color-motion.md) |
 | Voice Control, keyboard and pointer input, accessibility audits and testing | [references/accessibility-input-testing.md](references/accessibility-input-testing.md) |
