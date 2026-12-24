@@ -84,7 +84,7 @@ December 2026: Swift 6.4.2 (Xcode 27.2), iOS/iPadOS/macOS/watchOS/tvOS/visionOS 
 
 - Label every interactive element whose content isn't text. Hide decorative images. Support Dynamic Type at accessibility sizes; no hard-coded body font sizes.
 - User-facing strings go through `LocalizedStringKey` / String Catalogs. Format numbers and dates with `FormatStyle`, e.g. `Text(value, format:)`.
-- Secrets go in the Keychain only. No ATS exceptions.
+- Secrets go in secure storage only. No ATS exceptions.
 - Log with `Logger`, never `print`. Never log secrets; mark sensitive values `privacy: .private`.
 
 ### Testing

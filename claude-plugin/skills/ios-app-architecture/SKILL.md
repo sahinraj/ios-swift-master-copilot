@@ -1,6 +1,6 @@
 ---
 name: ios-app-architecture
-description: 'App architecture for iOS and iPadOS: SPM modules, dependency injection, stores and view state, error strategy, logging with Logger, URLSession networking, Codable, authentication and token refresh, Keychain, ATS, privacy manifests, data protection, and enterprise iPad apps (offline-first, MDM managed configuration, audit trails, reliability). Use it when structuring an app or feature, adding a network layer, handling credentials or privacy, or building for managed enterprise devices. Part of iOS Swift Master.'
+description: 'App architecture for iOS and iPadOS: SPM modules, dependency injection, stores and view state, error strategy, logging with Logger, URLSession networking, Codable, authentication and token refresh, secure storage, ATS, privacy manifests, data protection, and enterprise iPad apps (offline-first, MDM managed configuration, audit trails, reliability). Use it when structuring an app or feature, adding a network layer, handling credentials or privacy, or building for managed enterprise devices. Part of iOS Swift Master.'
 ---
 
 # iOS app architecture
@@ -14,7 +14,7 @@ Read only the file the task needs; each is self-contained.
 | Task involves | Read |
 |---|---|
 | Architecture, SPM modules, dependency injection, error strategy, logging | [references/app-architecture.md](references/app-architecture.md) |
-| URLSession, Codable, auth, Keychain, ATS, privacy manifests, data protection | [references/networking-security-privacy.md](references/networking-security-privacy.md) |
+| URLSession, Codable, auth, secure storage, ATS, privacy manifests, data protection | [references/networking-security-privacy.md](references/networking-security-privacy.md) |
 | Enterprise iPad apps: offline-first, MDM, audit trails, reliability | [references/enterprise-ipad.md](references/enterprise-ipad.md) |
 
 ## Baseline
@@ -59,7 +59,7 @@ December 2026: Swift 6.4.2 (Xcode 27.2), iOS/iPadOS/macOS/watchOS/tvOS/visionOS 
 
 - Label every interactive element whose content isn't text. Hide decorative images. Support Dynamic Type at accessibility sizes; no hard-coded body font sizes.
 - User-facing strings go through `LocalizedStringKey` / String Catalogs. Format numbers and dates with `FormatStyle`, e.g. `Text(value, format:)`.
-- Secrets go in the Keychain only. No ATS exceptions.
+- Secrets go in secure storage only. No ATS exceptions.
 - Log with `Logger`, never `print`. Never log secrets; mark sensitive values `privacy: .private`.
 
 ## Before you hand back

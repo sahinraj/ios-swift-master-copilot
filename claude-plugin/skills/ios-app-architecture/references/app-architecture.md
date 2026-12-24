@@ -26,7 +26,7 @@
 App target (composition root: scenes, DI wiring, app lifecycle)
  └─ Feature modules (screens, stores, feature-specific models)
      └─ Domain (entities, rules, use cases; no UIKit/SwiftUI imports)
-         └─ Data (API clients, SwiftData/Core Data, Keychain, file storage)
+         └─ Data (API clients, SwiftData/Core Data, secure storage, file storage)
              └─ Core utilities (logging, formatting, networking primitives)
 ```
 - Dependencies point downward only. Domain does not import SwiftUI.

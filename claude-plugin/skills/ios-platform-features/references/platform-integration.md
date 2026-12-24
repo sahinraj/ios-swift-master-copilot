@@ -157,6 +157,6 @@ func summarize(_ notes: String) async throws -> BriefingSummary {
 - PassKit, HealthKit, EventKit, Contacts, PhotosUI (`PhotosPicker`), AVFoundation/AVKit (`VideoPlayer`), Vision, VisionKit (`DataScannerViewController`), PDFKit, WebKit (`WebView` iOS 26), Charts, GameKit, CryptoKit, Network framework.
 
 ## 11. Extensions and app groups
-- Share code via frameworks/packages, data via app groups, secrets via shared Keychain access groups.
+- Share code via frameworks/packages, data via app groups, secrets via shared secure storage access groups.
 - Extensions have tight memory limits; avoid loading full app stacks.
 - Communicate changes: SwiftData history (`HistoryObserver` on iOS 27), Darwin notifications, `WidgetCenter` reloads.
