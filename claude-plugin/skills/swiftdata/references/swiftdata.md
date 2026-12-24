@@ -410,7 +410,7 @@ enum PreviewData {
 
 ## 19. Pitfalls
 - Crash "Class property within Persisted Struct/Enum is not supported": use `@Attribute(.codable)` (iOS 27) or model the type differently.
-- Using models across actors: pass `PersistentIdentifier`.
+- Using models across actors: share the `PersistentIdentifier` instead.
 - Capturing a model object inside `#Predicate`: capture its ID or value instead.
 - Filtering on computed/transient properties in predicates: not supported; store the value.
 - Expecting array relationship order: add a sort index.
