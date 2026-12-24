@@ -38,6 +38,25 @@ def fail(msg):
 
 shutil.copytree(root / "skills", out / "skills", ignore=shutil.ignore_patterns(".*"))
 
+# References the Claude plugin directory refuses for reasons it does not name.
+# They stay in the main skills; the Claude copy links to them on GitHub instead.
+LEFT_OUT = [
+    "skills/ios-accessibility-localization/references/accessibility-adaptive-layout.md",
+]
+repo = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["repository"].rstrip("/")
+for rel in LEFT_OUT:
+    target = out / rel
+    if not target.is_file():
+        fail(f"LEFT_OUT names a missing file: {rel}")
+    target.unlink()
+    skill = target.parent.parent / "SKILL.md"
+    local = f"references/{target.name}"
+    text = skill.read_text(encoding="utf-8")
+    old = f"[{local}]({local})"
+    if old not in text:
+        fail(f"{skill.relative_to(out)} does not link {local}")
+    skill.write_text(text.replace(old, f"[{target.name} on GitHub]({repo}/blob/main/{rel})"), encoding="utf-8")
+
 # The generated-section markers name scripts/sync-rules.sh, which is not in
 # this copy. They only matter in the main files, so drop them here.
 for f in (out / "skills").rglob("*.md"):
