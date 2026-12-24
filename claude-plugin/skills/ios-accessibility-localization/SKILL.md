@@ -14,7 +14,9 @@ Read only the file the task needs; each is self-contained.
 | Task involves | Read |
 |---|---|
 | Accessibility baseline, VoiceOver labels, traits, actions, rotors, announcements | [references/accessibility-voiceover.md](references/accessibility-voiceover.md) |
-| Dynamic Type, scaled metrics, layouts that adapt at accessibility sizes | [references/accessibility-dynamic-type.md](references/accessibility-dynamic-type.md) |
+| Dynamic Type text styles and scaled metrics | [references/accessibility-scaled-metrics.md](references/accessibility-scaled-metrics.md) |
+| Layouts that adapt at accessibility sizes, wrapping text | [references/accessibility-adaptive-layout.md](references/accessibility-adaptive-layout.md) |
+| Capping Dynamic Type for tab bars and badges | [references/accessibility-type-size-limits.md](references/accessibility-type-size-limits.md) |
 | Contrast, color without meaning alone, reduce motion and transparency | [references/accessibility-color-motion.md](references/accessibility-color-motion.md) |
 | Voice Control, keyboard and pointer input, accessibility audits and testing | [references/accessibility-input-testing.md](references/accessibility-input-testing.md) |
 | String Catalogs, plurals, FormatStyle for numbers, dates and measurements, right-to-left, pseudolocalization | [references/localization.md](references/localization.md) |
