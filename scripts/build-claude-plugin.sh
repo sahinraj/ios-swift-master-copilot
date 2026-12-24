@@ -69,6 +69,11 @@ for f in (out / "skills").rglob("*.md"):
     text = re.sub(r"@Environment\(\\\.", r"@Environment(\\EnvironmentValues.", text)
     if re.search(r"@\w+\([^)\n]*\\\.", text):
         fail(f"{f.relative_to(out)} still has an @attribute with a \\. key path")
+    # "!$0" reads as a shell line to the directory. "($0.x == false)" compiles
+    # the same way.
+    text = re.sub(r"!(\$\d+(?:\.\w+)+)", r"(\1 == false)", text)
+    if re.search(r"!\$", text):
+        fail(f"{f.relative_to(out)} still has ! before a $ name")
     f.write_text(text, encoding="utf-8")
 
 # Manifest: the main plugin.json without the agents key, so the default
