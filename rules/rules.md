@@ -32,7 +32,7 @@ to every Swift file, so keep that set short. After editing, run: scripts/sync-ru
 - Mark CPU-heavy async functions `@concurrent` (Swift 6.2+) so they leave the caller's actor. No scattered `Task.detached`. <!-- core -->
 - Handle errors inside unstructured `Task { }` or keep the handle. Swift 6.4 warns about ignored throwing tasks. <!-- core -->
 - Check `Task.isCancelled` / `try Task.checkCancellation()` in long loops; never show `CancellationError` to users. In SwiftUI use `.task` / `.task(id:)`, not `onAppear` plus a manual task. <!-- core -->
-- SwiftData models and `ModelContext` are not `Sendable` and never cross actors; pass `PersistentIdentifier`. <!-- core -->
+- SwiftData models and `ModelContext` are not `Sendable` and never cross actors; share the `PersistentIdentifier` instead. <!-- core -->
 
 ## SwiftUI
 - `@Observable` for reference-type state. No new `ObservableObject`/`@Published`/`@StateObject` unless the deployment target is below iOS 17. <!-- core -->
