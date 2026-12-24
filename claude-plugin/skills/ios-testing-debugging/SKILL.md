@@ -15,7 +15,7 @@ Read only the file the task needs; each is self-contained.
 |---|---|
 | Swift Testing, XCTest, UI tests, mocking, testing SwiftData and concurrency | [references/testing.md](references/testing.md) |
 | Crashes, hangs, leaks, Instruments, build times, debugging | [references/performance-debugging.md](references/performance-debugging.md) |
-| Xcode Cloud, `ci_scripts`, build numbers, `xcodebuild` in CI | [references/xcode-cloud-ci.md](references/xcode-cloud-ci.md) |
+| Xcode Cloud, `ci_scripts`, build numbers, `xcodebuild` in CI | [xcode-cloud-ci.md on GitHub](https://github.com/sahinraj/ios-swift-master-copilot/blob/main/skills/ios-testing-debugging/references/xcode-cloud-ci.md) |
 | Reviewing a PR or file | [references/code-review-checklist.md](references/code-review-checklist.md) |
 
 ## Baseline

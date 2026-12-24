@@ -42,6 +42,8 @@ shutil.copytree(root / "skills", out / "skills", ignore=shutil.ignore_patterns("
 # They stay in the main skills; the Claude copy links to them on GitHub instead.
 LEFT_OUT = [
     "skills/ios-accessibility-localization/references/accessibility-adaptive-layout.md",
+    # CI shell scripts that read build environment variables and upload files.
+    "skills/ios-testing-debugging/references/xcode-cloud-ci.md",
 ]
 repo = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["repository"].rstrip("/")
 for rel in LEFT_OUT:
