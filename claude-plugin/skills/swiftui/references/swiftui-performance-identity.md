@@ -139,7 +139,7 @@ It creates two view types, destroys state when the condition flips and breaks an
 - Downsample large images to display size (ImageIO `CGImageSourceCreateThumbnailAtIndex`).
 - Decode off the main actor in `@concurrent` functions; cache results (NSCache or actor cache).
 - `AsyncImage` in the 2027 SDK uses HTTP caching; configure capacity with a custom `URLSession` via `asyncImageURLSession(_:)`. For older targets, implement a small cached image loader.
-- Use asset catalogs and SF Symbols; avoid huge PNGs for icons.
+- Use asset catalogs and SF Symbols; avoid huge bitmap images for icons.
 
 ## 10. Animations and identity
 - Animations need stable identity to interpolate. Identity changes produce transitions (insert/remove) instead.

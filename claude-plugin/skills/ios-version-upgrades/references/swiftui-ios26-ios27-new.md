@@ -222,7 +222,7 @@ Concepts:
 - `ReadableDocument` + `DocumentReader`: the twin for reading.
 - Convenience `FileWrapperDocumentReader` / `FileWrapperDocumentWriter` if you do not need custom streaming or direct URL access.
 - Direct document URL access is first-class.
-- Multiple export formats: add content types (e.g. `.png`) and branch on `contentType.conforms(to:)` inside the writer.
+- Multiple export formats: add content types (for example an image type) and branch on `contentType.conforms(to:)` inside the writer.
 - `DocumentCreationSource` + `NewDocumentButton(_:source:)` in `DocumentGroupLaunchScene` offer multiple ways to create a document; the creation closure receives a `context` with the chosen source.
 - Autosave depends on registered undo actions. Register undo for edits or changes will not be detected.
 
