@@ -94,7 +94,7 @@ cd ios-swift-master-copilot
 ./install.sh verify
 ```
 
-`verify` should report the package as valid with 9 skills and 25 reference files. You can also download the zip from the [latest release](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest), unzip it in the same place and run the same command.
+`verify` should report the package as valid with 9 skills and 27 reference files. You can also download the zip from the [latest release](https://github.com/sahinraj/ios-swift-master-copilot/releases/latest), unzip it in the same place and run the same command.
 
 ## Step 2A: Personal install (VS Code and Copilot CLI, all projects)
 
