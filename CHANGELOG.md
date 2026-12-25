@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.5 (December 2026)
+
+The bundled iOS Agent Playbook moves to 1.1.5, with a fix from GitHub Copilot's next review of the awesome-copilot submission.
+
+### Fixed
+- **Continued secrets in the audit.** The Playbook's `diff-audit.sh` hid only the first line after a secret-named line, so a later piece of a secret split over several lines could print. It now hides every line of a secret expression until it ends, even past a comment, and the body of a secret computed property or closure to its closing brace. A function named after a secret still shows its body. `playbook/` holds iOS Agent Playbook 1.1.5.
+
 ## 2.1.4 (December 2026)
 
 The bundled iOS Agent Playbook moves to 1.1.4, with fixes from GitHub Copilot's later reviews of the awesome-copilot submission.
