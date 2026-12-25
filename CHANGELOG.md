@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.2 (December 2026)
+
+The bundled iOS Agent Playbook moves to 1.1.3, which keeps secrets out of the diff audit output.
+
+### Fixed
+- **Secrets in the audit output.** The Playbook's `diff-audit.sh` listed the text of a line that assigns a string literal to a name like a password, secret, token or API key, so a real credential could reach the agent's context or a log. Every rule now lists such a line by file and line only. `playbook/` holds iOS Agent Playbook 1.1.3.
+
 ## 2.1.1 (December 2026)
 
 The changes made for the Claude plugin directory since 2.1.0, now in a release, plus two fixes found in an audit.

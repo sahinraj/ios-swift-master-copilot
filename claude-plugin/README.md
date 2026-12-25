@@ -2,7 +2,7 @@
 
 Nine focused skills that make Claude an expert in Swift 6.4, SwiftUI and SwiftData for the 2027 SDKs (iOS 27, Xcode 27). Each skill loads only the references a task needs, writes, reviews, migrates, tests and debugs Swift code, then builds and tests before handing back.
 
-Version 2.1.1. Source, changelog and other install options: https://github.com/sahinraj/ios-swift-master-copilot
+Version 2.1.2. Source, changelog and other install options: https://github.com/sahinraj/ios-swift-master-copilot
 
 ## The skills
 
