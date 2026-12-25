@@ -6,7 +6,7 @@ The bundled iOS Agent Playbook moves to 1.1.4, with fixes from GitHub Copilot's 
 
 ### Fixed
 - **Playbook script paths outside Claude Code.** The bundled Playbook skill ran its scripts through `${CLAUDE_SKILL_DIR}`, which only Claude Code sets. It now uses `<skill-dir>`, the folder that holds `SKILL.md`.
-- **More secret forms in the audit.** The Playbook's `diff-audit.sh` now also hides basic auth headers, GitLab, npm and SendGrid tokens, connection strings and more key names (account, app, service and webhook keys). It follows a multi-line literal or next-line value across lines the change kept, and hides the line after a secret-named line that ends in `+`, `??`, `(`, `[` or `,`. `playbook/` holds iOS Agent Playbook 1.1.4.
+- **More secret forms in the audit.** The Playbook's `diff-audit.sh` now also hides basic auth headers, GitLab, npm and SendGrid tokens, connection strings and more key names (account, app, service and webhook keys). It follows a multi-line literal across lines the change kept, and keeps every line of a secret expression hidden until it ends: a value after `=` or `:`, a `+` or `??` at the end of a line or the start of the next, or an open `(` or `[`, even past a comment. `playbook/` holds iOS Agent Playbook 1.1.4.
 
 ## 2.1.3 (December 2026)
 
