@@ -7,7 +7,7 @@
 # It looks at:
 #   - every SE-NNNN proposal the skill cites, against the Swift Evolution metadata.
 #     A cited proposal that was rejected, withdrawn or returned for revision, or that
-#     can't be found, is a finding.
+#     can't be found, is a finding, unless every line that cites it already says so.
 #   - every https link in the skill, agent, instructions and README. A link that
 #     doesn't answer, or answers 404 or another error, is a finding.
 #
@@ -58,6 +58,7 @@ jq -r '.proposals[] | [.id, ((.status.state // "unknown") | ltrimstr(".")), .tit
   "$tmp/evolution.json" >"$tmp/states.tsv"
 
 problems=""
+noted=""
 watching=""
 count=0
 while IFS= read -r id; do
@@ -73,7 +74,20 @@ while IFS= read -r id; do
   title="$(cut -f3 <<<"$row")"
   case "$state" in
     rejected|withdrawn|returnedForRevision|error)
-      problems+="- **$id** ($title) is now \`$state\`. Cited in: $where"$'\n' ;;
+      # A proposal the skill already calls rejected (or withdrawn, or returned)
+      # on every line that names it needs no new look.
+      case "$state" in
+        rejected) word="rejected" ;;
+        withdrawn) word="withdrawn" ;;
+        returnedForRevision) word="returned" ;;
+        *) word="" ;;
+      esac
+      lines="$(grep -rhF "$id" "${sources[@]}" || true)"
+      if [[ -n "$word" && -n "$lines" ]] && ! grep -viqF "$word" <<<"$lines"; then
+        noted+="- $id ($title): \`$state\`, and the skill already says so"$'\n'
+      else
+        problems+="- **$id** ($title) is now \`$state\`. Cited in: $where"$'\n'
+      fi ;;
     implemented) ;;
     *)
       watching+="- $id ($title): \`$state\`"$'\n' ;;
@@ -87,6 +101,9 @@ if [[ -n "$problems" ]]; then
   printf '%s\n' "$problems"
 else
   printf 'No cited proposal was rejected, withdrawn or returned.\n\n'
+fi
+if [[ -n "$noted" ]]; then
+  printf 'Already marked in the skill, so nothing to change:\n\n%s\n' "$noted"
 fi
 if [[ -n "$watching" ]]; then
   printf 'Not implemented yet, so the guidance may change when they ship:\n\n%s\n' "$watching"

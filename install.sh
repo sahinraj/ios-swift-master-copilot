@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-VERSION="2.1.0 (Swift 6.4, iOS 27.1, Xcode 27.3)"
+VERSION="2.1.1 (Swift 6.4, iOS 27.1, Xcode 27.3)"
 # The single skill that versions before 2.0.0 installed; removed on upgrade if this script put it there.
 LEGACY_SKILL="ios-swift-master"
 AGENT_FILE="ios-swift-master.agent.md"

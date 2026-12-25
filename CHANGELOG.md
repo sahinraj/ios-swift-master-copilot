@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.1 (December 2026)
+
+The changes made for the Claude plugin directory since 2.1.0, now in a release, plus two fixes found in an audit.
+
+### Changed
+- **Accessibility references.** `accessibility-localization.md` is now seven files: `accessibility-voiceover.md`, `accessibility-scaled-metrics.md`, `accessibility-adaptive-layout.md`, `accessibility-type-size-limits.md`, `accessibility-color-motion.md`, `accessibility-input-testing.md` and `localization.md`. The content is the same, and the skill's routing table points to each one, so a task loads less. The package now has 27 reference files.
+- **Examples.** Closure parameters are named instead of `$0` in the SwiftData and SwiftUI one-line examples, and the Dynamic Type examples are full fenced Swift samples.
+- **Wording.** A few lines that the directory read as commands or credential access are reworded, with the same meaning.
+- **Display name.** The Claude plugin's display name is "iOS Swift Master by Sahin Nisar Raj".
+
+### Added
+- **Claude plugin directory copy.** `claude-plugin/` is built from the main files by `scripts/build-claude-plugin.sh`, and CI fails if it is out of date. It leaves out the installer, scripts, website, Copilot agent, bundled Playbook and the Xcode Cloud reference, which it links on GitHub instead.
+
+### Fixed
+- **Claude plugin directory copy.** It no longer carries the icon. The iOS Playbook copy has none and was approved, and the directory takes a listing icon only on the first save.
+- **Weekly update check.** A rejected, withdrawn or returned proposal that the skill already describes that way on every line that cites it is listed as already marked, not as something to fix. The check flagged SE-0554, which the skill already calls rejected.
+
 ## 2.1.0 (December 2026)
 
 The Copilot install now includes the iOS Agent Playbook, so this package matches the iOS Swift Master plugin in awesome-copilot: nine Swift skills and the Playbook skill, with the iOS Swift Master and iOS Playbook agents.

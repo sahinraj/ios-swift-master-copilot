@@ -2,7 +2,7 @@
 # Builds claude-plugin/, the copy of the plugin submitted to the Claude plugin
 # directory. The directory accepts only Markdown, text, JSON, YAML and images
 # from plugins like this one, so this copy holds the nine skills, the manifest,
-# the icon, a short README and the license, and leaves out the installer,
+# a short README and the license, and leaves out the installer,
 # scripts, website, Copilot agent and the bundled Playbook.
 #
 # Edit the main files (skills/, rules/, .claude-plugin/plugin.json, LICENSE)
@@ -108,7 +108,9 @@ meta["supportUrl"] = meta["repository"].rstrip("/") + "/issues"
 meta["documentationUrl"] = meta["homepage"]
 (out / ".claude-plugin").mkdir(parents=True)
 (out / ".claude-plugin" / "plugin.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-shutil.copy(root / ".claude-plugin" / "icon.png", out / ".claude-plugin" / "icon.png")
+# No icon, as in the iOS Playbook copy, which the directory approved. Swift
+# Master's copy was refused every time it carried the icon, and the listing
+# icon is only taken on the first save, so leaving it out loses nothing.
 
 readme = (root / "scripts" / "claude-plugin" / "README.md").read_text(encoding="utf-8")
 (out / "README.md").write_text(readme.replace("{{VERSION}}", meta["version"]), encoding="utf-8")
