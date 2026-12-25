@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.6 (December 2026)
+
+The bundled iOS Agent Playbook moves to 1.1.6, with a fix from GitHub Copilot's next review of the awesome-copilot submission.
+
+### Fixed
+- **Multi-line literals in the audit.** The Playbook's `diff-audit.sh` took any `"""` as the end of a secret multi-line literal, so a `"""` inside a raw `#"""` literal, or an escaped `\"""` in a plain one, let the next lines print. A literal now ends only at its own delimiter, a secret closure or continued expression stays hidden after a literal inside it closes, and an assignment that opens a body is hidden to its closing brace. `playbook/` holds iOS Agent Playbook 1.1.6.
+
 ## 2.1.5 (December 2026)
 
 The bundled iOS Agent Playbook moves to 1.1.5, with a fix from GitHub Copilot's next review of the awesome-copilot submission.
