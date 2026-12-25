@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.3 (December 2026)
+
+The bundled iOS Agent Playbook's diff audit now hides every common form of a secret, not only a string assigned to a secret-named property.
+
+### Fixed
+- **Secrets in the audit output.** In 2.1.2 the Playbook's `diff-audit.sh` hid a line only when it assigned a string to a name like a password, secret, token or API key, so other forms could still print a credential. Every rule now lists a line by file and line only when it names a secret in any letter case, holds a value shaped like a credential (a private key, an AWS, GitHub, Slack, Stripe or Google key, a JWT, a bearer token, a URL with a user and password, or a long base64 run), or continues a multi-line literal or next-line value that a secret-named line started, even past a comment or blank line. The secrets rule also finds raw and optional string declarations, dictionary keys, `KEY=value` and plist text. `playbook/` holds the final iOS Agent Playbook 1.1.3.
+
 ## 2.1.2 (December 2026)
 
 The bundled iOS Agent Playbook moves to 1.1.3, which keeps secrets out of the diff audit output.

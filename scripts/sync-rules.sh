@@ -104,7 +104,7 @@ splice() {
 validate_source
 [[ -f "$WORKFLOW" ]] || fail "Missing $WORKFLOW"
 [[ "$(grep -cx 'RULES' "$WORKFLOW" || true)" == 1 ]] || fail "$WORKFLOW needs exactly one RULES line"
-section_names | grep -qxF "$ALWAYS_SECTION" || fail "$SOURCE has no \"## $ALWAYS_SECTION\" section"
+grep -qxF "$ALWAYS_SECTION" < <(section_names) || fail "$SOURCE has no \"## $ALWAYS_SECTION\" section"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
