@@ -62,6 +62,22 @@ grep -qF 'Checked 2 links' "$WORK/report.md" || fail "did not count the links"
 grep -qF 'https://gone.sample-docs.net/old answered `404`' "$WORK/report.md" || fail "did not flag the broken link"
 if grep -qF 'good.sample-docs.net/page answered' "$WORK/report.md"; then fail "flagged a working link"; fi
 
+# A rejected proposal that the skill already calls rejected is not a finding.
+printf 'SE-0005 was rejected; keep using #available.\n' >"$repo/skills/s/references/b.md"
+cp "$WORK/evolution.json" "$WORK/evolution.base.json"
+jq '.proposals += [{ "id": "SE-0005", "title": "Turned down", "status": { "state": ".rejected" } }]' \
+  "$WORK/evolution.base.json" >"$WORK/evolution.json"
+run
+grep -qF 'SE-0005 (Turned down): `rejected`, and the skill already says so' "$WORK/report.md" \
+  || { cat "$WORK/report.md" >&2; fail "did not list the rejected proposal the skill already marks"; }
+if grep -qF '**SE-0005**' "$WORK/report.md"; then fail "flagged a rejection the skill already states"; fi
+# The same proposal cited somewhere else without saying so is a finding again.
+printf 'Use SE-0005 for deployment checks.\n' >"$repo/skills/s/references/c.md"
+run
+grep -qF '**SE-0005** (Turned down) is now `rejected`' "$WORK/report.md" || fail "missed a rejected proposal cited as if current"
+rm -f "$repo/skills/s/references/b.md" "$repo/skills/s/references/c.md"
+cp "$WORK/evolution.base.json" "$WORK/evolution.json"
+
 run --no-links
 [[ $status -eq 2 ]] || fail "proposal findings should still exit 2 without links"
 if grep -qF '## Links' "$WORK/report.md"; then fail "--no-links still checked links"; fi
