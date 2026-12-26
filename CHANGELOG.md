@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.7 (December 2026)
+
+The bundled iOS Agent Playbook moves to 1.1.7.
+
+### Changed
+- **The Playbook agent reads these skills.** Copilot runs one custom agent at a time, so picking the iOS Playbook agent leaves out the iOS Swift Master agent. The Playbook agent now names the nine skills in this package and reads the `SKILL.md` of each one that fits the files it changes, then still runs a real build and tests. `playbook/` holds iOS Agent Playbook 1.1.7.
+
 ## 2.1.6 (December 2026)
 
 The bundled iOS Agent Playbook moves to 1.1.6, with a fix from GitHub Copilot's next review of the awesome-copilot submission.
