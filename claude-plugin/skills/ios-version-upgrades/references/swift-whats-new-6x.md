@@ -30,7 +30,7 @@ let prefs = try await withDeadline(clock.now.advanced(by: .seconds(5)), clock: c
 
 Accepted in December 2026, not yet in a shipping toolchain: task cancellation scopes (SE-0568), `TopLevelEncoder`/`TopLevelDecoder` moved into the standard library (SE-0569), dynamic casting of noncopyable values (SE-0572). Check the dashboard for which release they land in before suggesting them.
 
-In review as of December 2026 (may change or be rejected): `Cell`/`MutableCell` (SE-0556), `@once` functions (SE-0571), importing C arrays as `InlineArray` instead of tuples (SE-0573), synchronous `withTaskCancellationHandler` and `withTaskPriorityEscalationHandler` (SE-0574). SE-0554 (`#if deploymentTargetAtLeast`) was **rejected**; keep using `#available` and `@available`.
+In review as of December 2026 (may change or be rejected): `Cell`/`MutableCell` (SE-0556), `@once` functions (SE-0571), importing C arrays as `InlineArray` instead of tuples (SE-0573), synchronous `withTaskCancellationHandler` and `withTaskPriorityEscalationHandler` (SE-0574), `nowait` actor method calls and `@oneway` distributed methods (SE-0575). SE-0554 (`#if deploymentTargetAtLeast`) was **rejected**; keep using `#available` and `@available`.
 
 ## Swift 6.4 (Xcode 27, released September 2026)
 

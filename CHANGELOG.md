@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.8 (December 2026)
+
+The Swift 6.5 notes now list the newest Swift Evolution proposal in review.
+
+### Changed
+- **Swift Evolution status.** SE-0575 (`nowait` actor method calls and `@oneway` distributed methods) joins the in-review list. Its review runs December 22, 2026 to January 5, 2027.
+
 ## 2.1.7 (December 2026)
 
 The bundled iOS Agent Playbook moves to 1.1.7.
