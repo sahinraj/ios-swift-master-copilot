@@ -44,6 +44,6 @@ body:
     id: versions
     attributes:
       label: Xcode, Swift and SDK versions
-      placeholder: Xcode 27.3, Swift 6.4.2, iOS 27.1 SDK
+      placeholder: Xcode 27.3, Swift 6.4.4, iOS 27.1 SDK
     validations:
       required: true
