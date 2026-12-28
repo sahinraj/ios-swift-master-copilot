@@ -34,7 +34,7 @@ In review as of December 2026 (may change or be rejected): `Cell`/`MutableCell` 
 
 ## Swift 6.4 (Xcode 27, released September 2026)
 
-Current point releases: **Swift 6.4.2** ships in Xcode 27.2 (the current Xcode as of December 2026). Swift 6.4.3 is a Linux/Windows-only fix release and is not part of Xcode.
+Current point releases: **Swift 6.4.4** ships in Xcode 27.3 (the current Xcode as of December 2026). Xcode 27.2 has Swift 6.4.2. Swift 6.4.3 is a Linux/Windows-only fix release and is not part of Xcode.
 
 ### Language ergonomics
 - **`anyAppleOS` availability** covers iOS, iPadOS, macOS, watchOS, tvOS and visionOS at a shared version: `@available(anyAppleOS 27, *)`, `#if os(anyAppleOS)`. Combine with a separate `@available(tvOS ..., unavailable)` when one platform differs.

@@ -2,9 +2,10 @@
 
 ## 2.1.8 (December 2026)
 
-The Swift 6.5 notes now list the newest Swift Evolution proposal in review.
+The baseline moves to Swift 6.4.4 and Xcode 27.3, and the Swift 6.5 notes list the newest Swift Evolution proposal in review.
 
 ### Changed
+- **Baseline.** Every skill, the agent, the README and the website now name Swift 6.4.4 and Xcode 27.3, released December 14, 2026, as the current versions. They still named Swift 6.4.2, and most of them Xcode 27.2.
 - **Swift Evolution status.** SE-0575 (`nowait` actor method calls and `@oneway` distributed methods) joins the in-review list. Its review runs December 22, 2026 to January 5, 2027.
 
 ## 2.1.7 (December 2026)
