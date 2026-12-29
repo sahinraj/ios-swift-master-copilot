@@ -416,7 +416,6 @@ Canvas { context, size in drawStrokes(in: context) }
 
 ### 11. Agent skills in Xcode 27
 - Xcode 27's Coding Assistant ships Apple skills: **SwiftUI Specialist** (best practices) and **What's New in SwiftUI** (adopting 2027 APIs).
-- Export them for other tools with `xcrun agent skills export` (run with `--help` for options). The exported Markdown can live next to this skill in `~/.copilot/skills/`.
 
 ### 12. Adoption checklist for an existing app
 1. Build with Xcode 27. Fix `@State` macro and `ContentBuilder` ambiguity errors (TN3211).
