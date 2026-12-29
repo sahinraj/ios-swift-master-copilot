@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.9 (December 2026)
+
+The Claude plugin directory copy leaves out what it doesn't need after the directory's security scan refused it. The main skills and the Copilot install are unchanged.
+
+### Changed
+- **Claude plugin directory copy.** The accessibility and testing skills no longer link the two references that this copy leaves out (adaptive layout and Xcode Cloud CI) on GitHub, so no skill points Claude at content outside the plugin. The copy also leaves out the lines about exporting Xcode's agent skills into another tool's folder, third-party MCP servers, and simulator or device commands that install apps, grant privacy permissions or send pushes. `scripts/build-claude-plugin.sh` fails if any of these comes back.
+
 ## 2.1.8 (December 2026)
 
 The baseline moves to Swift 6.4.4 and Xcode 27.3, and the Swift 6.5 notes list the newest Swift Evolution proposal in review.
@@ -62,7 +69,7 @@ The changes made for the Claude plugin directory since 2.1.0, now in a release, 
 - **Display name.** The Claude plugin's display name is "iOS Swift Master by Sahin Nisar Raj".
 
 ### Added
-- **Claude plugin directory copy.** `claude-plugin/` is built from the main files by `scripts/build-claude-plugin.sh`, and CI fails if it is out of date. It leaves out the installer, scripts, website, Copilot agent, bundled Playbook and the Xcode Cloud reference, which it links on GitHub instead.
+- **Claude plugin directory copy.** `claude-plugin/` is built from the main files by `scripts/build-claude-plugin.sh`, and CI fails if it is out of date. It leaves out the installer, scripts, website, Copilot agent, bundled Playbook and the Xcode Cloud reference, which it linked on GitHub until 2.1.9.
 
 ### Fixed
 - **Claude plugin directory copy.** It no longer carries the icon. The iOS Playbook copy has none and was approved, and the directory takes a listing icon only on the first save.

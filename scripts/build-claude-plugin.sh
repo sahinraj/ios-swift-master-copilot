@@ -39,13 +39,14 @@ def fail(msg):
 shutil.copytree(root / "skills", out / "skills", ignore=shutil.ignore_patterns(".*"))
 
 # References the Claude plugin directory refuses for reasons it does not name.
-# They stay in the main skills; the Claude copy links to them on GitHub instead.
+# They stay in the main skills. The Claude copy drops each one's row from its
+# skill's table, and does not link to it on GitHub either, so the skill never
+# points Claude at content outside the reviewed plugin.
 LEFT_OUT = [
     "skills/ios-accessibility-localization/references/accessibility-adaptive-layout.md",
     # CI shell scripts that read build environment variables and upload files.
     "skills/ios-testing-debugging/references/xcode-cloud-ci.md",
 ]
-repo = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["repository"].rstrip("/")
 for rel in LEFT_OUT:
     target = out / rel
     if not target.is_file():
@@ -54,10 +55,10 @@ for rel in LEFT_OUT:
     skill = target.parent.parent / "SKILL.md"
     local = f"references/{target.name}"
     text = skill.read_text(encoding="utf-8")
-    old = f"[{local}]({local})"
-    if old not in text:
-        fail(f"{skill.relative_to(out)} does not link {local}")
-    skill.write_text(text.replace(old, f"[{target.name} on GitHub]({repo}/blob/main/{rel})"), encoding="utf-8")
+    rows = [l for l in text.splitlines(keepends=True) if f"[{local}]({local})" in l]
+    if len(rows) != 1 or not rows[0].startswith("|"):
+        fail(f"{skill.relative_to(out)} does not link {local} in one table row")
+    skill.write_text(text.replace(rows[0], ""), encoding="utf-8")
 
 # The generated-section markers name scripts/sync-rules.sh, which is not in
 # this copy. They only matter in the main files, so drop them here.
@@ -97,6 +98,19 @@ for f in (out / "skills").rglob("*.md"):
     text = re.sub(r"(?m)^((?:[-#]+|\d+\.)\s+(?:\d+\.\s+)?)secure storage", r"\1Secure storage", text)
     if re.search(r"(?i)keychain|kSec|SecItem", text):
         fail(f"{f.relative_to(out)} still names the Keychain")
+    # The directory's security scan asks what the plugin runs, reads and
+    # sends. This copy leaves out the lines that point Claude at tools it does
+    # not need for this plugin's work: exporting other agents' skills into
+    # their folders, third-party MCP servers, and simulator or device commands
+    # that install apps, grant privacy permissions or send pushes.
+    lines = text.splitlines(keepends=True)
+    kept = [l for l in lines if not re.search(r"agent skills export|MCP\b|xcrun devicectl", l)]
+    text = "".join(kept)
+    text = text.replace(
+        "- `xcrun simctl list`, `boot`, `install`, `launch`, `openurl`, `privacy grant`, `push`, `status_bar override`.\n",
+        "- `xcrun simctl list` to find a simulator name for `-destination`.\n")
+    if re.search(r"agent skills export|MCP\b|devicectl|privacy grant|simctl[^\n]*\b(install|push|openurl)\b|/blob/main/|~/\.", text):
+        fail(f"{f.relative_to(out)} still points at a tool or place this copy leaves out")
     f.write_text(text, encoding="utf-8")
 
 # Manifest: the main plugin.json without the agents key, so the default

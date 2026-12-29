@@ -127,16 +127,12 @@ LLDB essentials:
 ## 11. Command-line tools
 - `xcodebuild -list`, `xcodebuild build -scheme App -destination 'generic/platform=iOS'`.
 - `xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=<name>'`.
-- `xcrun simctl list`, `boot`, `install`, `launch`, `openurl`, `privacy grant`, `push`, `status_bar override`.
-- `xcrun devicectl` for physical devices (install, launch, logs).
+- `xcrun simctl list` to find a simulator name for `-destination`.
 - `xcrun xctrace record --template 'Time Profiler' --launch -- App.app`.
 - `swift build`, `swift test`, `swift package resolve`, `swift package show-traits` (6.3), `swift format`.
 - `swift build --sbom-spec cyclonedx` (6.4) for a software bill of materials. Swift Build is SwiftPM's default build system from 6.4; compare with `--build-system native` when a build regresses.
 - `log stream --predicate 'subsystem == "com.example.ops"'`.
-- `xcrun agent skills export` (Xcode 27) to export Apple's coding assistant skills.
 
 ## 12. Xcode 27 and AI tooling
 - Xcode 27 Coding Assistant with Apple skills (SwiftUI Specialist, What's New in SwiftUI).
-- Xcode 27.2 adds MCP tools such as `GetCodeCoverage`, and `RenderPreview` can list and pick render destinations (for example the iPhone Duo preview group).
-- Xcode exposes an MCP server for agents; tools like XcodeBuildMCP allow agents to build, run tests and read diagnostics. Always verify agent changes by building and running tests locally.
 - Treat AI-generated Swift like any PR: compile, test, profile the hot paths, review concurrency annotations.
