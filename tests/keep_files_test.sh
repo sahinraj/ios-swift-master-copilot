@@ -418,6 +418,10 @@ clean_round_trip() {
   works uninstall-project "$P"
   quiet_about "[warn]"
   [[ -z "$(find "$P" -type f)" ]] || die "left behind: $(find "$P" -type f)"
+  works project "$P"
+  rm "$PG/agents/ios-swift-master.agent.md" "$PG/copilot-instructions.md"   # removed by hand first
+  works uninstall-project "$P"
+  [[ -z "$(find "$P" -type f)" ]] || die "left behind: $(find "$P" -type f)"
   works personal --claude
   works personal --copy --claude
   works personal --claude

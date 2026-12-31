@@ -344,17 +344,10 @@ remove_path() {
     fi
   elif is_our_file "$dest" "$src"; then
     rm -f "${dest:?}"
-    set_record "$(record_file "$dest")" "$(record_name "$dest")"
     ok "Removed $dest"
   else
-    keep_edited "$dest"
+    warn "Skipped $dest: not installed by this script, or edited since"
   fi
-}
-
-# keep_edited <path>: leaves a file of yours in place on uninstall, and drops any record of it.
-keep_edited() {
-  warn "Skipped $(describe "$1"): not installed by this script, or edited since"
-  set_record "$(record_file "$1")" "$(record_name "$1")"
 }
 
 # add_skill_paths <skills-dir>: adds each skill and its destination to the caller's paths array.
@@ -433,7 +426,9 @@ place_playbook() {
 remove_playbook() {
   local skill="$1/$PLAYBOOK_SKILL" agent="${2:+$2/$PLAYBOOK_AGENT_FILE}"
   if [[ -n "$agent" ]] && [[ -e "$agent" || -L "$agent" ]]; then
-    if is_our_playbook_agent "$agent" "$skill"; then remove_path "$SRC_PLAYBOOK_AGENT" "$agent"; else keep_edited "$agent"; fi
+    if is_our_playbook_agent "$agent" "$skill"; then remove_path "$SRC_PLAYBOOK_AGENT" "$agent"
+    else warn "Skipped $(describe "$agent"): not installed by this script, or edited since"
+    fi
   fi
   if [[ -e "$skill" || -L "$skill" ]]; then
     if is_our_playbook_skill "$skill"; then remove_path "$SRC_PLAYBOOK_SKILL" "$skill"
@@ -535,7 +530,6 @@ remove_block() {
   [[ -f "$file" && "$(block_state "$file")" != 0 ]] || return 0
   if block_edited "$file"; then
     warn "Left the managed block in $file, because it was edited since it was installed"
-    set_record "$(dirname "$file")/$MARKER" "$(basename "$file")"
     return 0
   fi
   tmp="$(mktemp)"
@@ -549,7 +543,6 @@ remove_block() {
     ok "Removed managed block from $file"
   fi
   rm -f "${tmp:?}" "${tmp:?}.trim"
-  set_record "$(dirname "$file")/$MARKER" "$(basename "$file")"
 }
 
 install_personal() {
@@ -622,6 +615,7 @@ uninstall_personal() {
     remove_skills "$home/skills"
     remove_playbook "$home/skills" "$home/agents"
     remove_path "$SRC_AGENT" "$home/agents/$AGENT_FILE"
+    rm -f "${home:?}/${MARKER:?}"   # last, because the steps above read it
   done
 }
 
@@ -639,6 +633,7 @@ uninstall_project() {
   remove_path "$SRC_AGENT" "$repo/.github/agents/$AGENT_FILE"
   remove_path "$SRC_INSTRUCTIONS" "$repo/.github/instructions/swift.instructions.md"
   remove_block "$block_file"
+  rm -f "${repo:?}/.github/${MARKER:?}"   # last, because the steps above read it
 }
 
 verify() {
