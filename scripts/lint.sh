@@ -120,9 +120,9 @@ for f in "${link_files[@]}"; do
 done
 [[ $errors -eq $before ]] && ok "$links relative links resolve"
 
-# 5. CHANGELOG matches install.sh
+# 5. CHANGELOG matches install.sh. Changes waiting for the next release may sit above it, under Unreleased.
 version="$(awk -F'"' '/^VERSION=/{print $2; exit}' "$ROOT/install.sh" | awk '{print $1}')"
-top="$(awk '/^## /{print $2; exit}' "$ROOT/CHANGELOG.md")"
+top="$(awk '/^## / && $2 != "Unreleased" {print $2; exit}' "$ROOT/CHANGELOG.md")"
 if [[ -z "$version" ]]; then
   err "no VERSION in install.sh"
 elif [[ "$top" != "$version" ]]; then

@@ -67,9 +67,18 @@ printf '\nSee [the guide](docs/missing-guide.md).\n' >>"$d/README.md"
 expect_fail "$d" "README.md links to missing docs/missing-guide.md"
 
 d="$(fresh_copy changelog)"
-awk '!done && /^## / { sub(/^## [^ ]*/, "## 0.0.1"); done = 1 } { print }' "$d/CHANGELOG.md" >"$d/CHANGELOG.tmp"
+awk '!done && /^## [0-9]/ { sub(/^## [^ ]*/, "## 0.0.1"); done = 1 } { print }' "$d/CHANGELOG.md" >"$d/CHANGELOG.tmp"
 mv "$d/CHANGELOG.tmp" "$d/CHANGELOG.md"
 expect_fail "$d" "newest CHANGELOG heading is '0.0.1'"
+
+# Changes waiting for a release sit under Unreleased, with or without the heading.
+d="$(fresh_copy unreleased)"
+awk '/^## Unreleased/ { skip = 1; next } /^## / { skip = 0 } !skip' "$d/CHANGELOG.md" >"$d/CHANGELOG.tmp"
+mv "$d/CHANGELOG.tmp" "$d/CHANGELOG.md"
+lint "$d" || { cat "$WORK/out.log" >&2; fail "lint failed without an Unreleased section"; }
+awk '!done && /^## / { print "## Unreleased\n\n### Fixed\n- Something.\n"; done = 1 } { print }' "$d/CHANGELOG.md" >"$d/CHANGELOG.tmp"
+mv "$d/CHANGELOG.tmp" "$d/CHANGELOG.md"
+lint "$d" || { cat "$WORK/out.log" >&2; fail "lint failed with an Unreleased section"; }
 
 d="$(fresh_copy no-applyto)"
 sed -i.bak '/^applyTo:/d' "$d/instructions/swift.instructions.md"

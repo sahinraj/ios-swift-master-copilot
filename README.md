@@ -110,7 +110,7 @@ This creates:
 Options:
 - `--claude` also links into `~/.claude/skills` and `~/.claude/agents` so Claude Code picks up the same skills.
 - `--copy` copies instead of symlinking, if a tool will not follow symlinks.
-- `--force` replaces an existing folder you created yourself (the old one is backed up with a timestamp).
+- `--force` replaces a file, folder or symlink that you made or edited yourself (the old one is backed up with a timestamp). Without it, the install stops before changing anything and lists what is in the way.
 - `--no-playbook` leaves out the iOS Agent Playbook. A Playbook you already installed yourself, or with its own installer, is kept as it is.
 
 Because it's a symlink, editing files in `~/Developer/ios-swift-master-copilot` updates every tool at once.
@@ -215,6 +215,8 @@ cd ~/Developer/ios-swift-master-copilot && git pull && ./install.sh personal   #
 
 In Claude Code, run `/plugin marketplace update ios-swift-master`.
 
+An update keeps every file you added to an installed skill folder. If you edited a file that the installer copied, it stops and names the file; `--force` replaces it and keeps your version as a backup.
+
 ## Benchmark
 
 `evals/` holds twenty real Swift tasks (Observation migration and tracking, Sendable fixes, SwiftData migrations, Swift Testing, navigation, Keychain, accessibility, iPhone Duo layout, the Xcode 27 `@State` and `ContentBuilder` changes, Swift Testing UI tests, StoreKit 2 entitlements, Xcode Cloud scripts and more), each with checks for current APIs it should use and outdated ones it should avoid. Run the prompts with and without the skill through Claude Code or Copilot CLI, then compare:
@@ -236,7 +238,7 @@ See [evals/README.md](evals/README.md) for how to run it and add tasks.
 ./install.sh uninstall-project ~/path/to/YourApp
 ```
 In Claude Code, run `/plugin uninstall ios-swift-master@ios-swift-master`.
-Only files created by this installer are removed. Your own content in `copilot-instructions.md` stays.
+Only files created by this installer are removed. Files you added or edited stay, and so does your own content in `copilot-instructions.md`.
 
 ## Customizing
 
@@ -247,6 +249,8 @@ Only files created by this installer are removed. Your own content in `copilot-i
 - **Pin a model**: add `model: ['<model name from your picker>']` to the agent frontmatter. An array tries each model in order.
 - **Team-specific rules**: add a new file under the matching skill's `references/` and a row in its `SKILL.md` routing table.
 
+In a project install these are edits to copied files, so the next update asks for `--force` and backs up each file you edited. Copy your changes back in from the backup.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -256,7 +260,8 @@ Only files created by this installer are removed. Your own content in `copilot-i
 | Agent missing in Xcode | Update Copilot for Xcode, confirm `.github/agents/` exists in the opened folder, open the agent file once in Xcode. |
 | Xcode agent ignores references | The workspace root must be the repo root that contains `.github/`. Grant Copilot for Xcode folder access. |
 | Symlinked skill not found | Use `./install.sh personal --copy`. |
-| "already exists and was not installed by this script" | Re-run with `--force`; your folder is backed up. |
+| "already exists and was not installed by this script, or was edited since" | Something you made or edited is in the way, and nothing was changed. Move it, or re-run with `--force` to back it up and replace it. |
+| "a start marker on line N with no end marker" | The marked block in `.github/copilot-instructions.md` is incomplete, so the installer can't tell it from your text. Put back the missing `<!-- ios-swift-master:end -->` line, or delete the leftover marker, then run it again. |
 | Old `ios-swift-master` skill still listed after upgrading to 2.0.0 | Run the install again; it removes the old single skill if it put it there. `./install.sh verify` warns if one is left. |
 | VS Code Agent Host sessions do not see user agents | Agent Host reads `~/.copilot/agents` and `~/.copilot/skills`, which is exactly where this installer puts them. Restart the session. |
 

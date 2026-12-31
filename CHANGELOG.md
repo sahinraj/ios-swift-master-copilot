@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+The installer no longer deletes or replaces files, folders or symlinks that you made or edited.
+
+### Fixed
+- **Your own files and symlinks.** Install and uninstall took over any symlink with the name of a skill or agent, and any agent or instructions file that mentioned iOS Swift Master, and deleted it without a backup. The installer now touches only what it put there: symlinks to this package, and unedited copies of files that it installed. An install that finds something else in the way stops before changing anything and lists it. `--force` backs it up first, symlinks included (#50).
+- **Your own Playbook agent.** A custom `ios-playbook.agent.md` was kept on the first install, then deleted by the second install or by an uninstall. It now stays (#49).
+- **Files in installed skill folders.** Updating deleted files that you added to a skill folder and overwrote the ones you edited. Added files now stay, and edited ones need `--force`, which backs them up. Uninstalling leaves both in place.
+- **The block in `copilot-instructions.md`.** With a start marker and no end marker, everything after the start marker was deleted. The installer now stops, says which line is wrong and changes nothing. A block with Windows line endings is updated in place instead of being added twice, and text you added inside the block is saved to a backup. Uninstalling leaves a file with no block as it is.
+- **Backups.** Two `--force` runs in the same second could overwrite the first backup. Each backup now gets its own name.
+
+### Changed
+- **A record of what was installed.** Copied installs list their files in `.ios-swift-master-managed`, with one more such file in `.github/`, `~/.copilot/` or `~/.claude/`. Commit the one in `.github/` with the rest. Installs from earlier versions update and uninstall as before.
+
 ## 2.1.9 (December 2026)
 
 The Claude plugin directory copy leaves out what it doesn't need after the directory's security scan refused it. The main skills and the Copilot install are unchanged.
