@@ -88,7 +88,8 @@ AppKit: `NSViewRepresentable`, `NSHostingView`, `NSHostingController`.
 ```swift
 struct ShowNextTripIntent: AppIntent {
     static let title: LocalizedStringResource = "Show Next Trip"
-    // Earlier systems use openAppWhenRun, deprecated in iOS 26.
+    // Opens the app before iOS 26. Deprecated in iOS 26; drop it when that is your minimum.
+    static let openAppWhenRun = true
     @available(iOS 26, *)
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
