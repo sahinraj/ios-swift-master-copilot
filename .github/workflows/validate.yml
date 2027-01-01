@@ -35,6 +35,8 @@ jobs:
         run: ./install.sh verify
       - name: Test install and uninstall
         run: bash tests/install_test.sh
+      - name: Test that the installer keeps your files
+        run: bash tests/keep_files_test.sh
       - name: Test one-line bootstrap
         run: bash tests/bootstrap_test.sh
       - name: Test eval harness
@@ -45,3 +47,26 @@ jobs:
         run: bash tests/run_test.sh
       - name: Test Claude Code plugin manifests
         run: bash tests/plugin_test.sh
+
+  # The installer runs on Macs, where bash is 3.2 and awk, sed and find are the BSD ones.
+  installer-macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      PATH: /usr/bin:/bin:/usr/sbin:/sbin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that this is the bash that ships with macOS
+        run: /bin/bash --version | grep -F "version 3.2"
+      - name: Check shell syntax
+        run: bash -n install.sh docs/install.sh
+      - name: Verify package
+        run: ./install.sh verify
+      - name: Test install and uninstall
+        run: bash tests/install_test.sh
+      - name: Test that the installer keeps your files
+        run: bash tests/keep_files_test.sh
+      - name: Test one-line bootstrap
+        run: bash tests/bootstrap_test.sh

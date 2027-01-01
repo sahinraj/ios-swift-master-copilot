@@ -63,12 +63,17 @@ assert_absent "$project/.github/instructions/swift.instructions.md"
 grep -q '# Existing project guidance' "$project/.github/copilot-instructions.md" || fail "uninstall removed existing project guidance"
 assert_absent "$project/.claude"
 
-# Upgrading from 1.x: the old single skill goes if this script installed it.
+# Upgrading from 1.x: the old single skill goes if this script installed it. The package used here
+# is a copy whose list of files shipped by older versions also has the stand-in for the old skill.
+package="$TEST_ROOT/package"
+mkdir -p "$package"
+cp -R "$ROOT/install.sh" "$ROOT/skills" "$ROOT/agents" "$ROOT/instructions" "$ROOT/playbook" "$ROOT/scripts" "$package/"
+printf '%s skills/ios-swift-master/SKILL.md\n' "$(printf 'old\n' | cksum)" >> "$package/scripts/legacy-files.txt"
 upgrade="$TEST_ROOT/upgrade-project"
 mkdir -p "$upgrade/.github/skills/ios-swift-master"
 printf '1.3.4\n' > "$upgrade/.github/skills/ios-swift-master/.ios-swift-master-managed"
 printf 'old\n' > "$upgrade/.github/skills/ios-swift-master/SKILL.md"
-"$ROOT/install.sh" project "$upgrade" >/dev/null
+"$package/install.sh" project "$upgrade" >/dev/null
 assert_absent "$upgrade/.github/skills/ios-swift-master"
 assert_skills "$upgrade/.github/skills"
 
@@ -136,7 +141,7 @@ assert_no_playbook "$HOME/.copilot/skills" "$HOME/.copilot/agents"
 
 # Personal upgrade from a 1.x symlink, then copy mode, then uninstall.
 mkdir -p "$HOME/.copilot/skills"
-ln -s "$TEST_ROOT/old-skill" "$HOME/.copilot/skills/ios-swift-master"
+ln -s "$ROOT/skills/ios-swift-master" "$HOME/.copilot/skills/ios-swift-master"
 "$ROOT/install.sh" personal >/dev/null
 assert_absent "$HOME/.copilot/skills/ios-swift-master"
 [[ -L "$HOME/.copilot/skills/swiftui" ]] || fail "personal install should link each skill"
