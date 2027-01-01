@@ -134,4 +134,5 @@ LLDB essentials:
 - `log stream --predicate 'subsystem == "com.example.ops"'`.
 
 ## 12. Xcode 27 and AI tooling
+- Xcode 27.3 includes 15 built-in Apple skills, including SwiftUI Specialist and What’s New in SwiftUI.
 - Treat AI-generated Swift like any PR: compile, test, profile the hot paths, review concurrency annotations.

@@ -415,6 +415,7 @@ Canvas { context, size in drawStrokes(in: context) }
   `TapGesture`, `SpatialTapGesture`, `LongPressGesture`, `MagnifyGesture`, `RotateGesture`, `RotateGesture3D`, `SpatialEventGesture` and `WindowDragGesture` gained matching initializers. Check the exact initializer in Quick Help for each.
 
 ### 11. Agent skills in Xcode 27
+- Xcode 27.3 includes 15 built-in Apple skills, including SwiftUI Specialist and What’s New in SwiftUI.
 
 ### 12. Adoption checklist for an existing app
 1. Build with Xcode 27. Fix `@State` macro and `ContentBuilder` ambiguity errors (TN3211).
