@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.10 (December 2026)
 
 The installer no longer deletes or replaces files, folders or symlinks that you made or edited.
 
