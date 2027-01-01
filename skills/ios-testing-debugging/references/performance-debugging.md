@@ -136,7 +136,7 @@ LLDB essentials:
 - `xcrun agent skills export` (Xcode 27) to export Apple's coding assistant skills.
 
 ## 12. Xcode 27 and AI tooling
-- Xcode 27 Coding Assistant with Apple skills (SwiftUI Specialist, What's New in SwiftUI).
+- Xcode 27.3 includes 15 built-in Apple skills, including SwiftUI Specialist and What’s New in SwiftUI. Use `xcrun agent skills export` to inspect the installed set.
 - Xcode 27.2 adds MCP tools such as `GetCodeCoverage`, and `RenderPreview` can list and pick render destinations (for example the iPhone Duo preview group).
 - Xcode exposes an MCP server for agents; tools like XcodeBuildMCP allow agents to build, run tests and read diagnostics. Always verify agent changes by building and running tests locally.
 - Treat AI-generated Swift like any PR: compile, test, profile the hot paths, review concurrency annotations.

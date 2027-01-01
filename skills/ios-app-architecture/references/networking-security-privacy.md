@@ -174,7 +174,7 @@ enum Keychain {
 - Exclude caches from backup when appropriate (`isExcludedFromBackup`).
 - Clear sensitive data on sign-out (Keychain items, SwiftData stores, caches, URLCache, cookies).
 - Hide sensitive content in the app switcher snapshot (overlay on `scenePhase != .active`).
-- Disable screenshots/screen recording only if policy requires; detect with `UIScreen.capturedDidChangeNotification` / `sceneCaptureState`.
+- Disable screenshots/screen recording only if policy requires; observe the scene’s `sceneCaptureState` where available. Reserve the deprecated `UIScreen.capturedDidChangeNotification` for older deployment targets.
 
 ## 9. ATS and pinning
 - App Transport Security on by default: HTTPS with TLS 1.2+. Do not add `NSAllowsArbitraryLoads`. Use narrowly scoped exceptions only for legacy internal hosts with documented approval.

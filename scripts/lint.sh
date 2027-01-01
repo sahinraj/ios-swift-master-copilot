@@ -137,6 +137,7 @@ if [[ -n "$version" ]]; then
   if [[ -n "$readme_version" && "$readme_version" != "$version" ]]; then
     err "README says Version $readme_version but install.sh VERSION is $version"
   fi
+  grep -F "($count files in all)" "$ROOT/README.md" | grep -F "references/" >/dev/null || err "Update the README reference tree to $count files"
   site="$ROOT/docs/index.html"
   if [[ -f "$site" ]]; then
     site_version="$(grep -oE 'class="eyebrow">v[0-9]+\.[0-9]+\.[0-9]+' "$site" | head -n 1 | sed 's/.*>v//' || true)"

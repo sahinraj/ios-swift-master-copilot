@@ -54,7 +54,7 @@ ios-swift-master-copilot/
 │   ├── ios-accessibility-localization/         VoiceOver, Dynamic Type, String Catalogs, FormatStyle
 │   └── ios-testing-debugging/                  Swift Testing, XCTest, Instruments, Xcode Cloud, code review
 │       ├── SKILL.md                            Each skill: routing table, its rules and the shared workflow
-│       └── references/                         Loaded on demand, only when a task needs them (21 files in all)
+│       └── references/                         Loaded on demand, only when a task needs them (27 files in all)
 ├── evals/                                      Benchmark tasks and scorer (with vs without the skill)
 ├── agents/ios-swift-master.agent.md            "iOS Swift Master" custom agent
 ├── playbook/                                   iOS Agent Playbook skill and agent, copied by scripts/sync-playbook.sh
@@ -197,7 +197,7 @@ Good first prompts:
 
 ## Optional: add Apple's official Xcode 27 skills
 
-Xcode 27 ships two Apple skills (SwiftUI Specialist and What's New in SwiftUI). They complement these skills well.
+Xcode 27.3 includes 15 built-in Apple skills, including SwiftUI Specialist and What’s New in SwiftUI. Use `xcrun agent skills export` to inspect the installed set.
 
 ```bash
 xcrun agent skills export --help      # see the available options first
