@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+Reference fixes for the iOS 26, iOS 27 and iOS 27.3 SDKs, and a release now has to pass the full checks before it is published.
+
+### Fixed
+- **Subscription pricing terms.** The StoreKit reference now reads monthly billing prices through `pricingModel` on iOS 27.3 and later, where `billingDisplayPrice` is deprecated, and keeps the earlier properties for iOS 26.4 to 27.2. It shows the localized `commitmentInfo.displayPrice` in place of the plain `price` (#51).
+- **Opening the app from an App Intent.** The sample intent adds `supportedModes` for iOS 26 and keeps `openAppWhenRun`, deprecated in iOS 26, for earlier systems (#52).
+- **Screen capture.** The security reference now prefers `sceneCaptureState` (iOS 17 and later). For older targets it pairs `UIScreen.capturedDidChangeNotification` with `UIScreen.isCaptured`, and says that `isCaptured` is deprecated in iOS 27 (#53).
+- **Reference count.** The README tree said 21 reference files and now says 27. The lint fails when that number is out of date (#54).
+- **Apple's built-in skills.** The README and two references named only two Apple skills in Xcode 27. They now say that Xcode 27.3 includes 15 (#55).
+
+### Changed
+- **Releases wait for the checks.** The release workflow runs the same validation as a pull request first, and only its publishing job can write to the repository (#56).
+
 ## 2.1.10 (December 2026)
 
 The installer no longer deletes or replaces files, folders or symlinks that you made or edited.
